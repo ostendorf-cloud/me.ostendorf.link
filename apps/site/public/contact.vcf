@@ -2,6 +2,7 @@ BEGIN:VCARD
 VERSION:3.0
 N:Ostendorf;Simon;;;
 FN:Simon Ostendorf
+TEL:+49 1573 0971784
 EMAIL;TYPE=INTERNET:simon@ostendorf.dev
 URL:https://ostendorf.dev
 END:VCARD
