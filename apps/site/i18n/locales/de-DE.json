@@ -1,0 +1,77 @@
+{
+  "app": {
+    "name": "Simon Ostendorf"
+  },
+  "a11y": {
+    "skip": "Zum Inhalt springen"
+  },
+  "preferences": {
+    "languageCurrent": "Sprache: {name}",
+    "theme": "Farbschema",
+    "themeCurrent": "Farbschema: {name}"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "meta": {
+    "title": {
+      "vtech": "Simon Ostendorf · Veranstaltungstechnik",
+      "dev": "Simon Ostendorf · Entwicklung"
+    },
+    "description": {
+      "vtech": "Simon Ostendorf, Veranstaltungstechnik: Ton, Licht und Video. Alle Kanäle und Kontaktdaten.",
+      "dev": "Simon Ostendorf, DevOps und Cloud Engineer. GitHub, LinkedIn und Kontakt."
+    }
+  },
+  "nav": {
+    "home": "Simon Ostendorf, zur Startseite",
+    "repository": "Quellcode auf GitHub"
+  },
+  "profile": {
+    "label": "Profil",
+    "vtech": {
+      "name": "Veranstaltungstechnik",
+      "short": "Technik",
+      "subtitle": "Veranstaltungstechnik",
+      "services": "Ton · Licht · Video",
+      "logo": "Logo von Simon Ostendorf, Veranstaltungstechnik",
+      "links": "Veranstaltungstechnik"
+    },
+    "dev": {
+      "name": "Entwicklung",
+      "short": "Dev",
+      "subtitle": "DevOps & Cloud Engineer",
+      "links": "Entwicklung"
+    }
+  },
+  "kind": {
+    "website": "Webseite",
+    "email": "E-Mail",
+    "phone": "Telefon"
+  },
+  "vcf": {
+    "button": "Kontakt speichern",
+    "hint": "Eine Visitenkarte als VCF-Datei für Ihr Adressbuch."
+  },
+  "footer": {
+    "label": "Fußzeile",
+    "legalLabel": "Rechtliches",
+    "copyright": "© Simon Ostendorf",
+    "github": "Quellcode",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "newTab": "(öffnet in einem neuen Tab)"
+  },
+  "root": {
+    "title": "Weiterleitung",
+    "text": "Sie werden weitergeleitet.",
+    "link": "Zur Seite {name}"
+  },
+  "error": {
+    "title": "Seite nicht gefunden",
+    "text": "Diese Adresse gibt es nicht.",
+    "home": "Zur Startseite"
+  }
+}

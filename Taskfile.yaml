@@ -1,0 +1,237 @@
+# SPDX-License-Identifier: Apache-2.0
+version: "3"
+
+vars:
+  # The container engine. Override it from the environment, for example ENGINE=docker.
+  ENGINE: '{{.ENGINE | default "podman"}}'
+  # The Compose command. Override it from the environment, for example COMPOSE="docker compose".
+  COMPOSE: '{{.COMPOSE | default "podman compose"}}'
+  # Written into the labels of the images that the tasks build.
+  VERSION: '{{.VERSION | default "dev"}}'
+  REVISION:
+    sh: git rev-parse --short=12 HEAD 2>/dev/null || echo unknown
+
+tasks:
+  check:
+    desc: Every check, in parallel
+    deps:
+      - check:layout
+      - check:gitignore
+      - check:licenses
+      - check:license-headers
+      - check:license-spdx
+      - check:spelling
+      - check:lint
+      - check:test
+      - check:vcard
+      - check:commit-signatures
+      - check:commit-signoff
+      - check:commit-subjects
+      - check:site-build
+      - check:site-e2e
+      - check:site-i18n
+      - check:site-lint
+      - check:site-test
+      - check:site-typecheck
+      - check:image
+      - check:seo
+
+  check:layout:
+    desc: The files of the layout exist and nothing else sits at the top level
+    cmds:
+      - python scripts/checks.py layout
+
+  check:gitignore:
+    desc: The .gitignore matches the stacks of its managed region
+    cmds:
+      - gitignore-sync check
+
+  check:licenses:
+    desc: The license file and the packages name Apache-2.0
+    cmds:
+      - python scripts/checks.py licenses
+
+  check:license-headers:
+    desc: Every source file starts with an SPDX line. The file set is scripts/license_files.py
+    cmds:
+      - python scripts/check_license_headers.py
+
+  check:license-spdx:
+    desc: The SPDX identifier of every source file is the license in LICENSE
+    cmds:
+      - python scripts/check_license_spdx.py
+
+  check:spelling:
+    desc: English text uses American spelling. A line with spelling-ok and a reason is exempt, the paths in scripts/check_spelling.py are not read
+    cmds:
+      - python scripts/check_spelling.py
+
+  check:lint:
+    desc: Lint and format check of the Python code
+    cmds:
+      - ruff check .
+      - ruff format --check .
+
+  check:test:
+    desc: Unit tests of the hooks, the checks and the contact card
+    cmds:
+      - python -m unittest discover -s tests -p "test_*.py"
+
+  check:vcard:
+    desc: apps/site/public/contact.vcf is what scripts/vcard.py writes from the contact data
+    cmds:
+      - python scripts/vcard.py check
+
+  check:commit-signatures:
+    desc: GitHub reports every commit of the pull request as verified. Skipped outside a pull request
+    cmds:
+      - python scripts/check_commit_signatures.py
+
+  check:commit-signoff:
+    desc: Every commit of a range has a Signed-off-by line, by default origin/main to HEAD
+    vars:
+      BASE: '{{.BASE | default "origin/main"}}'
+      HEAD: '{{.HEAD | default "HEAD"}}'
+    cmds:
+      - python scripts/check_commits.py signoff "{{.BASE}}" "{{.HEAD}}"
+
+  check:commit-subjects:
+    desc: Every commit of a range has a Conventional Commit subject, by default origin/main to HEAD
+    vars:
+      BASE: '{{.BASE | default "origin/main"}}'
+      HEAD: '{{.HEAD | default "HEAD"}}'
+    cmds:
+      - python scripts/check_commits.py subjects "{{.BASE}}" "{{.HEAD}}"
+
+  check:site-build:
+    desc: The site builds as a static site with the placeholders of its image, and the build holds the files a host needs
+    deps: [build]
+    cmds:
+      - python scripts/site_build.py verify site
+
+  check:site-e2e:
+    desc: Browser tests of the site against the build, in both languages and both color modes, with an accessibility scan
+    deps: [build, install:web-browsers]
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec playwright test
+
+  check:site-i18n:
+    desc: Both languages of the site have the same keys, no key is unused and no template holds fixed text
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec node scripts/check-i18n.ts
+
+  check:site-lint:
+    desc: ESLint of the site
+    deps: [prepare:site]
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec eslint .
+
+  check:site-test:
+    desc: Vitest tests of the settings, the head, the links and the root page of the site
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec vitest run
+
+  check:site-typecheck:
+    desc: Type check of the site
+    deps: [prepare:site]
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec vue-tsc --noEmit
+
+  check:image:
+    desc: Builds the site image and runs it read-only, without capabilities and without network, then with a published port. Needs a container engine
+    cmds:
+      - python scripts/image_check.py --engine {{.ENGINE}}
+
+  check:seo:
+    desc: Search engine data of the site, built as the image builds it. Every listed page answers 200 and has one h1, a unique title, a description, a canonical link, alternate links for every language and x-default, Open Graph data and no placeholder
+    deps: [build]
+    cmds:
+      - python scripts/seo_check.py
+
+  fmt:
+    desc: Format the Python code
+    cmds:
+      - ruff format .
+      - ruff check --fix .
+
+  generate:
+    desc: Write the generated files, the contact card of the site
+    cmds:
+      - python scripts/vcard.py write
+
+  gitignore:sync:
+    desc: Render the managed region of the .gitignore again
+    cmds:
+      - gitignore-sync sync
+
+  fix:license-headers:
+    desc: Add the missing SPDX line to every source file, in the comment style of its type
+    cmds:
+      - python scripts/check_license_headers.py --fix
+
+  wordmark:
+    desc: Write the README wordmark files, for example task wordmark -- me.ostendorf.link --out .github/assets
+    cmds:
+      - python scripts/wordmark.py {{.CLI_ARGS}}
+
+  install:web:
+    desc: Install the packages of the web workspace from the lockfile
+    run: once
+    cmds:
+      - pnpm install --frozen-lockfile
+
+  install:web-browsers:
+    desc: Install the browser of the end to end tests, with its system packages in CI
+    run: once
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec playwright install {{if .CI}}--with-deps {{end}}chromium
+
+  prepare:site:
+    desc: Generate the types and the ESLint config of the site
+    run: once
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec nuxt prepare
+
+  build:
+    desc: Build the site as static files in apps/site/.output/public, with the placeholders of its image
+    run: once
+    deps: [install:web]
+    cmds:
+      - python scripts/site_build.py build site
+
+  dev:
+    desc: Start the site with reload on 127.0.0.1
+    deps: [install:web]
+    vars:
+      SITE_PORT: '{{.SITE_PORT | default "3200"}}'
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec nuxt dev --host 127.0.0.1 --port {{.SITE_PORT}}
+
+  image:
+    desc: Build the site image as localhost/me-ostendorf-link:dev on the static-server base image
+    cmds:
+      - "{{.ENGINE}} build --file build/site/Containerfile --build-arg VERSION={{.VERSION}} --build-arg REVISION={{.REVISION}} --tag localhost/me-ostendorf-link:dev ."
+
+  up:
+    desc: Build the image and run the site from it on 127.0.0.1:3200 through Compose
+    cmds:
+      - "{{.COMPOSE}} --profile app up --build --detach --wait"
+
+  down:
+    desc: Stop the Compose services
+    cmds:
+      - "{{.COMPOSE}} --profile app down"
+
+  reset:
+    desc: Stop the Compose services and remove their volumes
+    cmds:
+      - "{{.COMPOSE}} --profile app down --volumes"
+
+  clean:
+    desc: Remove the build output of the site
+    cmds:
+      - rm -rf apps/site/.output apps/site/.nuxt

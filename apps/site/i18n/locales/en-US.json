@@ -1,0 +1,77 @@
+{
+  "app": {
+    "name": "Simon Ostendorf"
+  },
+  "a11y": {
+    "skip": "Skip to the content"
+  },
+  "preferences": {
+    "languageCurrent": "Language: {name}",
+    "theme": "Theme",
+    "themeCurrent": "Theme: {name}"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "meta": {
+    "title": {
+      "vtech": "Simon Ostendorf · Event technology",
+      "dev": "Simon Ostendorf · Development"
+    },
+    "description": {
+      "vtech": "Simon Ostendorf, event technology: sound, light and video. All channels and contact details.",
+      "dev": "Simon Ostendorf, DevOps and cloud engineer. GitHub, LinkedIn and contact."
+    }
+  },
+  "nav": {
+    "home": "Simon Ostendorf, to the start page",
+    "repository": "Source code on GitHub"
+  },
+  "profile": {
+    "label": "Profile",
+    "vtech": {
+      "name": "Event technology",
+      "short": "Event",
+      "subtitle": "Event technology",
+      "services": "Sound · Light · Video",
+      "logo": "Logo of Simon Ostendorf, event technology",
+      "links": "Event technology"
+    },
+    "dev": {
+      "name": "Development",
+      "short": "Dev",
+      "subtitle": "DevOps & Cloud Engineer",
+      "links": "Development"
+    }
+  },
+  "kind": {
+    "website": "Website",
+    "email": "Email",
+    "phone": "Phone"
+  },
+  "vcf": {
+    "button": "Save contact",
+    "hint": "A business card as a VCF file for your address book."
+  },
+  "footer": {
+    "label": "Footer",
+    "legalLabel": "Legal",
+    "copyright": "© Simon Ostendorf",
+    "github": "Source code",
+    "imprint": "Imprint",
+    "privacy": "Privacy",
+    "newTab": "(opens in a new tab)"
+  },
+  "root": {
+    "title": "Redirect",
+    "text": "You are being redirected.",
+    "link": "To the page {name}"
+  },
+  "error": {
+    "title": "Page not found",
+    "text": "This address does not exist.",
+    "home": "Go to the start page"
+  }
+}
