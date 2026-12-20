@@ -1,0 +1,11 @@
+# Every text file is checked out with LF endings on every system. Golden files and fixtures
+# compare bytes, and Windows would otherwise turn them into CRLF.
+* text=auto eol=lf
+
+# A vCard has CRLF line ends (RFC 2426). The file is checked out as it is committed.
+*.vcf -text
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
