@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v2
+name: me.ostendorf.link
+description: The link page of Simon Ostendorf, served by static-server.
+type: application
+# The release sets version and appVersion to the release version.
+version: 0.0.0
+appVersion: "0.0.0"
+kubeVersion: ">=1.30.0-0"
+home: https://github.com/ostendorf-cloud/me.ostendorf.link
+sources:
+  - https://github.com/ostendorf-cloud/me.ostendorf.link
+keywords:
+  - link-page
+  - static-site
