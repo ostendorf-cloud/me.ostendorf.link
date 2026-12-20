@@ -3,7 +3,7 @@
 import { buildHead } from '../../shared/seo'
 import { isProfile, type Profile } from '../../shared/settings'
 
-// One page for both profiles: `/de/vtech`, `/en/vtech`, `/de/dev` and `/en/dev`. Any other name
+// One page for both profiles: `/de-DE/vtech`, `/en-US/vtech`, `/de-DE/dev` and `/en-US/dev`. Any other name
 // is an unknown address.
 definePageMeta({ validate: (route) => isProfile(route.params.profile) })
 

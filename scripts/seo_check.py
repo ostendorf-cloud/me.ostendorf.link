@@ -35,8 +35,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 SERVER = ROOT / "scripts" / "site_server.py"
-LOCALES = ("de", "en")
-DEFAULT_LOCALE = "de"
+LOCALES = ("de-DE", "en-US")
+DEFAULT_LOCALE = "de-DE"
 MARKER = "__ss_"
 OG_SIZE = (1200, 630)
 # The pages that show placeholders, written with the escape of a marker. No page does yet.

@@ -13,7 +13,7 @@ export interface HeadInput {
 }
 
 // The language of a locale in the form of Open Graph: de_DE.
-const ogLocales: Record<string, string> = { de: 'de_DE', en: 'en_US' }
+const ogLocales: Record<string, string> = { 'de-DE': 'de_DE', 'en-US': 'en_US' }
 
 type LinkTag = { rel: 'canonical'; href: string } | { rel: 'alternate'; hreflang: string; href: string }
 

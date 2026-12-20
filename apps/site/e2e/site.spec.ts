@@ -10,10 +10,10 @@ const contact = JSON.parse(readFileSync(new URL('../shared/contact.json', import
 }
 
 const pages = [
-  { locale: 'de', profile: 'vtech', heading: 'Simon Ostendorf', subtitle: 'Veranstaltungstechnik' },
-  { locale: 'en', profile: 'vtech', heading: 'Simon Ostendorf', subtitle: 'Event technology' },
-  { locale: 'de', profile: 'dev', heading: 'Simon Ostendorf', subtitle: 'DevOps & Cloud Engineer' },
-  { locale: 'en', profile: 'dev', heading: 'Simon Ostendorf', subtitle: 'DevOps & Cloud Engineer' },
+  { locale: 'de-DE', profile: 'vtech', heading: 'Simon Ostendorf', subtitle: 'Veranstaltungstechnik' },
+  { locale: 'en-US', profile: 'vtech', heading: 'Simon Ostendorf', subtitle: 'Event technology' },
+  { locale: 'de-DE', profile: 'dev', heading: 'Simon Ostendorf', subtitle: 'DevOps & Cloud Engineer' },
+  { locale: 'en-US', profile: 'dev', heading: 'Simon Ostendorf', subtitle: 'DevOps & Cloud Engineer' },
 ]
 
 const schemes = ['light', 'dark'] as const
@@ -48,7 +48,7 @@ for (const entry of pages) {
 
 test.describe('links', () => {
   test('vtech lists its links in the order of the old page', async ({ page }) => {
-    await page.goto('/de/vtech')
+    await page.goto('/de-DE/vtech')
     const hrefs = await page.locator('a.pf-row').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
     const phone = contact.phone.trim()
     const digits = phone.replace(/\D/g, '')
@@ -62,7 +62,7 @@ test.describe('links', () => {
   })
 
   test('dev lists its links in the order of the old page', async ({ page }) => {
-    await page.goto('/en/dev')
+    await page.goto('/en-US/dev')
     const hrefs = await page.locator('a.pf-row').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href')))
     expect(hrefs).toEqual([
       'https://ostendorf.dev',
@@ -73,37 +73,37 @@ test.describe('links', () => {
   })
 
   test('a word without a brand name is translated', async ({ page }) => {
-    await page.goto('/de/dev')
+    await page.goto('/de-DE/dev')
     await expect(page.locator('a.pf-row').first().locator('.pf-label')).toHaveText('Webseite')
-    await page.goto('/en/dev')
+    await page.goto('/en-US/dev')
     await expect(page.locator('a.pf-row').first().locator('.pf-label')).toHaveText('Website')
   })
 })
 
 test.describe('switches', () => {
   test('the profile switch is a nav with one real link per profile and keeps the language', async ({ page }) => {
-    await page.goto('/en/vtech')
+    await page.goto('/en-US/vtech')
     const nav = page.getByRole('navigation', { name: 'Profile' })
     await expect(nav.getByRole('link')).toHaveCount(2)
     await expect(nav.getByRole('link', { name: 'Event technology' })).toHaveAttribute('aria-current', 'page')
-    await expect(nav.getByRole('link', { name: 'Development' })).toHaveAttribute('href', '/en/dev')
+    await expect(nav.getByRole('link', { name: 'Development' })).toHaveAttribute('href', '/en-US/dev')
     await nav.getByRole('link', { name: 'Development' }).click()
-    await expect(page).toHaveURL(/\/en\/dev$/)
+    await expect(page).toHaveURL(/\/en-US\/dev$/)
     await expect(nav.getByRole('link', { name: 'Development' })).toHaveAttribute('aria-current', 'page')
   })
 
   test('the language switch shows the flag and keeps the profile', async ({ page }) => {
-    await page.goto('/de/dev')
+    await page.goto('/de-DE/dev')
     const button = page.getByRole('banner').getByRole('button', { name: /^Sprache/ })
     await expect(button.locator('svg rect[fill="#dd0000"]')).toHaveCount(1)
     await openMenu(page, /^Sprache/, 'English')
     await page.getByRole('menuitemradio', { name: 'English' }).click()
-    await expect(page).toHaveURL(/\/en\/dev$/)
+    await expect(page).toHaveURL(/\/en-US\/dev$/)
     await expect(page.getByRole('banner').getByRole('button', { name: /^Language/ }).locator('svg rect[fill="#3c3b6e"]')).toHaveCount(1)
   })
 
   test('the color mode control switches to dark and keeps the choice', async ({ page }) => {
-    await page.goto('/en/vtech')
+    await page.goto('/en-US/vtech')
     await openMenu(page, /^Theme/, 'Dark')
     await page.getByRole('menuitemradio', { name: 'Dark' }).click()
     await expect(page.locator('html.dark')).toHaveCount(1)
@@ -113,7 +113,7 @@ test.describe('switches', () => {
   })
 
   test('the site sets no cookie and stores the color mode only', async ({ page, context }) => {
-    await page.goto('/de/vtech')
+    await page.goto('/de-DE/vtech')
     await openMenu(page, /^Farbschema/, 'Hell')
     await page.getByRole('menuitemradio', { name: 'Hell' }).click()
     expect(await context.cookies()).toEqual([])
@@ -122,18 +122,18 @@ test.describe('switches', () => {
   })
 })
 
-test.describe('the root pages lead to the start profile', () => {
-  for (const [path, language, target] of [
-    ['/', 'de-DE', '/de/vtech'],
-    ['/', 'en-US', '/en/vtech'],
-    ['/', 'fr-FR', '/de/vtech'],
-    ['/de', 'en-US', '/de/vtech'],
-    ['/en', 'de-DE', '/en/vtech'],
+test.describe('the root page leads to the start profile', () => {
+  for (const [language, target] of [
+    ['de-DE', '/de-DE/vtech'],
+    ['en-US', '/en-US/vtech'],
+    ['en-GB', '/en-US/vtech'],
+    ['de-AT', '/de-DE/vtech'],
+    ['fr-FR', '/de-DE/vtech'],
   ] as const) {
-    test(`${path} in a browser set to ${language} reaches ${target}`, async ({ browser }) => {
+    test(`/ in a browser set to ${language} reaches ${target}`, async ({ browser }) => {
       const context = await browser.newContext({ locale: language })
       const page = await context.newPage()
-      await page.goto(path)
+      await page.goto('/')
       await expect(page).toHaveURL(new RegExp(`${target}/?$`))
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Simon Ostendorf')
       await context.close()
@@ -144,21 +144,27 @@ test.describe('the root pages lead to the start profile', () => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto('/')
-    await expect(page).toHaveURL(/\/de\/vtech\/?$/)
+    await expect(page).toHaveURL(/\/de-DE\/vtech\/?$/)
     await context.close()
   })
 
-  test('the pages of /de and /en are no content of their own and are not indexed', async ({ page }) => {
-    await page.goto('/en')
-    await page.waitForURL(/\/en\/vtech\/?$/)
-    const html = await (await page.request.get('/en')).text()
-    expect(html).toContain('http-equiv="refresh" content="0; url=/en/vtech/"')
+  test('/de-DE and /en-US lead to the start profile and are not indexed', async ({ page }) => {
+    await page.goto('/en-US')
+    await page.waitForURL(/\/en-US\/vtech\/?$/)
+    const html = await (await page.request.get('/en-US')).text()
+    expect(html).toContain('http-equiv="refresh" content="0; url=/en-US/vtech/"')
     expect(html).toContain('<meta name="robots" content="noindex, follow">')
   })
 })
 
+test('the old addresses of the first version answer 404', async ({ page }) => {
+  for (const path of ['/de', '/en/', '/de/vtech', '/en/dev/']) {
+    expect((await page.request.get(path)).status()).toBe(404)
+  }
+})
+
 test('the contact card downloads as simon-ostendorf.vcf', async ({ page }) => {
-  await page.goto('/de/vtech')
+  await page.goto('/de-DE/vtech')
   const link = page.getByTestId('vcf-download')
   await expect(link).toHaveAttribute('href', '/contact.vcf')
   await expect(link).toHaveAttribute('download', 'simon-ostendorf.vcf')
@@ -174,7 +180,7 @@ test('the contact card downloads as simon-ostendorf.vcf', async ({ page }) => {
 
 test.describe('footer', () => {
   test('has the imprint from the settings and not a privacy link that is not set', async ({ page }) => {
-    await page.goto('/de/vtech')
+    await page.goto('/de-DE/vtech')
     const footer = page.getByRole('contentinfo')
     await expect(footer.getByRole('link', { name: /Impressum/ })).toHaveAttribute('href', 'https://example.com/imprint')
     await expect(footer.getByRole('link', { name: /Datenschutz/ })).toHaveCount(0)
@@ -186,7 +192,7 @@ test.describe('footer', () => {
 })
 
 test('an unknown address answers 404 with the page of the site', async ({ page }) => {
-  const response = await page.goto('/de/no-such-profile')
+  const response = await page.goto('/de-DE/no-such-profile')
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
@@ -204,7 +210,7 @@ test.describe('reduced motion', () => {
   const animated = ['.vt-beam', '.vt-logo-bar', '.pf-hero']
 
   test('vtech runs animations by default', async ({ page }) => {
-    await page.goto('/de/vtech')
+    await page.goto('/de-DE/vtech')
     for (const selector of animated) {
       const name = await page.locator(selector).first().evaluate((node) => getComputedStyle(node).animationName)
       expect(name, selector).not.toBe('none')
@@ -213,7 +219,7 @@ test.describe('reduced motion', () => {
 
   test('vtech stops every animation', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/de/vtech')
+    await page.goto('/de-DE/vtech')
     for (const selector of [...animated, '.pf-links li']) {
       const name = await page.locator(selector).first().evaluate((node) => getComputedStyle(node).animationName)
       expect(name, selector).toBe('none')
@@ -221,11 +227,11 @@ test.describe('reduced motion', () => {
   })
 
   test('the cursor of dev blinks by default and stops under reduced motion', async ({ page, browser }) => {
-    await page.goto('/en/dev')
+    await page.goto('/en-US/dev')
     expect(await page.locator('.dv-cursor').evaluate((node) => getComputedStyle(node).animationName)).not.toBe('none')
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const quiet = await context.newPage()
-    await quiet.goto('/en/dev')
+    await quiet.goto('/en-US/dev')
     expect(await quiet.locator('.dv-cursor').evaluate((node) => getComputedStyle(node).animationName)).toBe('none')
     await context.close()
   })

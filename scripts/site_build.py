@@ -29,12 +29,12 @@ EXPECTED = {
         "sitemap.xml",
         "404.html",
         "contact.vcf",
-        "de/index.html",
-        "en/index.html",
-        "de/vtech/index.html",
-        "en/vtech/index.html",
-        "de/dev/index.html",
-        "en/dev/index.html",
+        "de-DE/index.html",
+        "en-US/index.html",
+        "de-DE/vtech/index.html",
+        "en-US/vtech/index.html",
+        "de-DE/dev/index.html",
+        "en-US/dev/index.html",
     ),
 }
 

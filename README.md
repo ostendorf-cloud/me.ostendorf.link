@@ -25,7 +25,7 @@ me.ostendorf.link lists the channels and contact details of Simon Ostendorf. It 
 
 The site is static. It is built once with Nuxt, prerendered to HTML and served by [static-server](https://github.com/ostendorf-cloud/static-server). It sets no cookie, runs no tracking and stores one key in the browser: the chosen color mode.
 
-The pages live at `/de/vtech`, `/en/vtech`, `/de/dev` and `/en/dev`. The addresses `/`, `/de` and `/en` lead to the start profile, and `/contact.vcf` is the contact card. The old address `more.ostendorf.link` redirects here at the Cloudflare edge and keeps path and query.
+The pages live at `/de-DE/vtech`, `/en-US/vtech`, `/de-DE/dev` and `/en-US/dev`. The addresses `/`, `/de-DE` and `/en-US` lead to the start profile. `/contact.vcf` is the contact card. The old address `more.ostendorf.link` redirects here at the Cloudflare edge and keeps path and query.
 
 ## 🚀 Quick start
 
@@ -36,7 +36,7 @@ mise install
 task up
 ```
 
-Open `http://127.0.0.1:3200/`. It leads to `/de/vtech`. `task dev` runs the development server with reload on the same address.
+Open `http://127.0.0.1:3200/`. It leads to `/de-DE/vtech`. `task dev` runs the development server with reload on the same address.
 
 ## ⚙️ Run the image
 

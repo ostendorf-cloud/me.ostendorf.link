@@ -2,7 +2,7 @@
 <script setup lang="ts">
 import { defaultProfile, pageUrl } from '../../shared/settings'
 
-// `/de` and `/en` have no content of their own. They lead to the start profile: a refresh in the
+// `/de-DE` and `/en-US` have no content of their own. They lead to the start profile: a refresh in the
 // head, a canonical link and a link for the case that the browser ignores the refresh.
 // static-server has no redirect rules, so the page itself is the redirect.
 const { t, locale } = useI18n()

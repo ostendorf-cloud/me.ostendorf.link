@@ -7,9 +7,9 @@
 // the file server writes the real value into the files when the container starts. A build for
 // development or for the tests takes the defaults below.
 
-export const locales = ['de', 'en'] as const
+export const locales = ['de-DE', 'en-US'] as const
 export type LocaleCode = (typeof locales)[number]
-export const defaultLocale: LocaleCode = 'de'
+export const defaultLocale: LocaleCode = 'de-DE'
 
 export const profiles = ['vtech', 'dev'] as const
 export type Profile = (typeof profiles)[number]

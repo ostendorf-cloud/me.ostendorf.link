@@ -5,14 +5,18 @@
 // link for each language. Keep the codes in step with shared/settings.ts.
 ;(function () {
   try {
-    var languages = ['de', 'en']
+    var languages = ['de-DE', 'en-US']
     var target = languages[0]
     var preferred =
       navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]
     for (var i = 0; i < preferred.length; i++) {
+      // A browser tag matches a code by its first two letters: de, de-AT and en-GB all match.
       var tag = String(preferred[i]).toLowerCase().slice(0, 2)
-      if (languages.indexOf(tag) !== -1) {
-        target = tag
+      var match = languages.filter(function (code) {
+        return code.slice(0, 2).toLowerCase() === tag
+      })[0]
+      if (match) {
+        target = match
         break
       }
     }

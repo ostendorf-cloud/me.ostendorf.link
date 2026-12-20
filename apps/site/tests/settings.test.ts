@@ -77,6 +77,6 @@ describe('profiles and addresses', () => {
   })
 
   it('builds the address of a profile page in a locale', () => {
-    expect(pageUrl(readSettings({}), 'en', 'dev')).toBe('https://example.com/en/dev/')
+    expect(pageUrl(readSettings({}), 'en-US', 'dev')).toBe('https://example.com/en-US/dev/')
   })
 })
