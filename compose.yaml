@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# The site has no backing service. The one component runs from the image that ships, with the
+# profile app, which `task up` turns on. `task dev` runs the development server instead.
+services:
+  site:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: build/site/Containerfile
+    image: localhost/me-ostendorf-link:dev
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:3200:3000"
+    environment:
+      STATIC_SERVER_PUBLIC_URL: http://127.0.0.1:3200
+      # A link with an empty address is removed from the page. Set both to see the footer links.
+      STATIC_SERVER_VAR_IMPRINT_URL: ${IMPRINT_URL:-https://example.com/imprint}
+      STATIC_SERVER_VAR_PRIVACY_URL: ${PRIVACY_URL:-https://example.com/privacy}
+    healthcheck:
+      # The image has no shell: the binary checks itself.
+      test: ["CMD", "/static-server", "healthcheck"]
+      interval: 10s
+      timeout: 3s
+      retries: 5

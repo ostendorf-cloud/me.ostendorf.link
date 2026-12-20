@@ -1,0 +1,7 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Ostendorf;Simon;;;
+FN:Simon Ostendorf
+EMAIL;TYPE=INTERNET:simon@ostendorf.dev
+URL:https://ostendorf.dev
+END:VCARD
