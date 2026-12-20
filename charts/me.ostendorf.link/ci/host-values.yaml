@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
+# A host with both routing resources, a TLS secret and the legal links.
+ingressEnabled: true
+ingressClassName: nginx
+httpRouteEnabled: true
+httpRouteParentRefs:
+  - name: gateway
+    namespace: infra
+ingressHost: me.example.com
+ingressTlsSecret: me-example-tls
+imprintUrl: https://example.com/imprint
+privacyUrl: https://example.com/privacy

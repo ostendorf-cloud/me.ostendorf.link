@@ -15,6 +15,7 @@ The commit hook needs `python3` on the path.
 - `apps/site/shared/contact.json`: the contact data. The page and the contact card read it.
 - `scripts/vcard.py`: writes `apps/site/public/contact.vcf` from that file. Run `task generate` after a change and commit the file.
 - `build/site`: the image. `Containerfile`, the manifest of `static-server` and the placeholders of the build.
+- `charts/me.ostendorf.link`: the Helm chart. `release-me.yaml` and `.github/workflows/release.yaml` release the image and the chart; `scripts/release.py` holds the publish steps.
 - `privacy.yaml`: the privacy report. It changes in the same pull request as the processing it describes.
 
 ## Run

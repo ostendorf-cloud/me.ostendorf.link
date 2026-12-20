@@ -34,8 +34,10 @@ REQUIRED = (
     "compose.yaml",
     ".claude/settings.json",
     ".github/workflows/check.yaml",
+    ".github/workflows/release.yaml",
     "apps/site/package.json",
     "build/site/Containerfile",
+    "charts/me.ostendorf.link/Chart.yaml",
     "build/site/static-server.yaml",
     "hooks/git/commit-msg",
 )
@@ -61,6 +63,7 @@ TOP_LEVEL = frozenset(
         "Taskfile.yaml",
         "apps",
         "build",
+        "charts",
         "compose.yaml",
         "hooks",
         "mise.toml",

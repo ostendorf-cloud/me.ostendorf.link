@@ -49,6 +49,21 @@ The image holds the built site and runs as `static-server`. Set these variables 
 | `STATIC_SERVER_VAR_PRIVACY_URL` | The address of the privacy policy. The footer link is removed when it is empty. |
 | `STATIC_SERVER_VAR_REPOSITORY_URL` | The source repository. It defaults to this repository, and an empty value removes the links. |
 
+## ☸️ Install the chart
+
+The chart sets these variables from its values. Each release publishes the image `ghcr.io/ostendorf-cloud/me.ostendorf.link` and the chart as OCI artifacts, both signed with cosign.
+
+```sh
+helm install me-ostendorf-link oci://ghcr.io/ostendorf-cloud/charts/me.ostendorf.link \
+  --version <version> \
+  --set ingressEnabled=true \
+  --set ingressHost=me.example.com \
+  --set imprintUrl=https://example.com/imprint \
+  --set privacyUrl=https://example.com/privacy
+```
+
+Every value is described in the [chart README](charts/me.ostendorf.link/README.md).
+
 ## 🛠️ Development
 
 Building from source, the checks and the rules for commits are in [CONTRIBUTING.md](CONTRIBUTING.md).
