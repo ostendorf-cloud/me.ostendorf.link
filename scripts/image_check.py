@@ -32,7 +32,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = "/de/vtech"
+PAGE = "/de/vtech/"
 CONTACT_CARD = "/contact.vcf"
 PRIVACY = ROOT / "privacy.yaml"
 SITE_SOURCES = (ROOT / "apps" / "site" / "app", ROOT / "apps" / "site" / "public")
@@ -320,7 +320,7 @@ def check_without_addresses(engine: str, image: str) -> list[str]:
         run(hardened_run_command(engine, container, image, env, True))
         wait_healthy(engine, container)
         body = fetch(f"http://{published_address(engine, container)}{PAGE}")[2]
-        if "legal.example.com" in body or "__ss_" in body:
+        if footer_links(body) or "__ss_" in body:
             return ["the footer keeps a legal link without an address"]
         return []
     finally:

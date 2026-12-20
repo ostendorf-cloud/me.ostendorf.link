@@ -19,7 +19,7 @@ describe('rootPage', () => {
 
   it('is not indexed and holds no inline script', () => {
     expect(page).toContain('<meta name="robots" content="noindex, follow">')
-    expect(page).not.toMatch(/<script>/)
+    expect(page).not.toMatch(/<script(?![^>]*\ssrc=)/i)
     expect(page).toContain('<script src="/choose-language.js"></script>')
   })
 })
