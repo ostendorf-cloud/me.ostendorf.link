@@ -55,6 +55,7 @@ TOP_LEVEL = frozenset(
         ".npmrc",
         ".task",
         ".tmp",
+        "CHANGELOG.md",
         "CLAUDE.md",
         "CONTRIBUTING.md",
         "LICENSE",
