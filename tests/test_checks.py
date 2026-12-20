@@ -22,6 +22,15 @@ class LayoutTest(unittest.TestCase):
                 path.write_text("x", encoding="utf-8")
             self.assertEqual([], checks.check_layout(root, ["README.md", "apps"]))
 
+    def test_a_changelog_is_part_of_the_layout(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in checks.REQUIRED:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("x", encoding="utf-8")
+            self.assertEqual([], checks.check_layout(root, ["CHANGELOG.md"]))
+
     def test_a_missing_file_and_an_unknown_entry_are_found(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
