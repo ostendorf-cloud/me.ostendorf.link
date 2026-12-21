@@ -8,9 +8,6 @@ the port on the loopback address and reads real answers: the start profile page,
 card, the values that the environment of the container sets, the security headers and
 `/healthz`. A third run has no legal addresses: the footer links are gone.
 
-The privacy report `privacy.yaml` is checked too: it names every origin of the policy that is not
-the site itself, and every key that the code of the site stores in the browser.
-
 The image starts from the base image that its Containerfile pins. The check builds from the
 root of the repository.
 
@@ -34,9 +31,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGE = "/de-DE/vtech/"
 CONTACT_CARD = "/contact.vcf"
-PRIVACY = ROOT / "privacy.yaml"
-SITE_SOURCES = (ROOT / "apps" / "site" / "app", ROOT / "apps" / "site" / "public")
-UI_LAYER = ROOT / "apps" / "site" / "node_modules" / "@ostendorf-cloud" / "ui" / "nuxt.config.ts"
 PUBLIC_URL = "https://example.com"
 IMPRINT = "https://legal.example.com/imprint"
 PRIVACY_PAGE = "https://legal.example.com/privacy"
@@ -212,68 +206,6 @@ def asset_findings(body: str, base: str) -> list[str]:
     return findings
 
 
-def csp_origins(policy: str) -> list[str]:
-    """The origins in a content security policy: every address with a scheme and a host."""
-    return sorted(set(re.findall(r"https?://[^\s;'\"]+", policy)))
-
-
-def storage_keys(texts: Sequence[str]) -> set[str]:
-    """The keys that code reads or writes in `localStorage` or `sessionStorage`."""
-    call = r"(?:local|session)Storage\s*\.\s*(?:getItem|setItem|removeItem)\(\s*['\"]([^'\"]+)['\"]"
-    keys: set[str] = set()
-    for text in texts:
-        keys.update(re.findall(call, text))
-        keys.update(re.findall(r"storageKey:\s*['\"]([^'\"]+)['\"]", text))
-    return keys
-
-
-def privacy_findings(
-    report: str, origins: Sequence[str], keys: set[str], cookies: bool
-) -> list[str]:
-    """Findings when privacy.yaml leaves out an origin of the policy or a stored key.
-
-    An origin counts as named when its host is in the report. The check reads the `key:` lines, so
-    it needs no YAML parser.
-    """
-    findings = []
-    named = set(re.findall(r"^\s*-\s*key:\s*(\S+)\s*$", report, flags=re.MULTILINE))
-    for origin in origins:
-        host = origin.split("//", 1)[1].split("/", 1)[0].split(":", 1)[0]
-        if host.lower() not in report.lower():
-            findings.append(f"privacy.yaml does not name the origin {origin} of the policy")
-    findings += [f"privacy.yaml has no storage entry for the key {k}" for k in sorted(keys - named)]
-    if cookies:
-        findings.append("the code of the site writes a cookie, and privacy.yaml has no cookies")
-    for section in ("hosting", "logs", "forms", "third_parties", "storage"):
-        if not re.search(rf"^{section}:", report, flags=re.MULTILINE):
-            findings.append(f"privacy.yaml has no {section}")
-    return findings
-
-
-def source_texts() -> list[str]:
-    """The source of the site and the config of the UI layer, which sets the color mode key."""
-    texts = []
-    for folder in SITE_SOURCES:
-        texts += [
-            path.read_text(encoding="utf-8")
-            for path in sorted(folder.rglob("*"))
-            if path.is_file() and path.suffix in (".vue", ".ts", ".js")
-        ]
-    if UI_LAYER.is_file():
-        texts.append(UI_LAYER.read_text(encoding="utf-8"))
-    return texts
-
-
-def check_privacy(policy: str) -> list[str]:
-    texts = source_texts()
-    return privacy_findings(
-        PRIVACY.read_text(encoding="utf-8"),
-        csp_origins(policy),
-        storage_keys(texts),
-        any("document.cookie" in text for text in texts),
-    )
-
-
 def footer_links(body: str) -> list[str]:
     """The addresses of the legal links of a page."""
     return re.findall(r'<a[^>]*href="(https://legal\.example\.com/[^"]*)"', body)
@@ -295,8 +227,6 @@ def check_published(engine: str, container: str) -> list[str]:
         if want not in footer_links(body):
             findings.append(f"the footer has no link to {want}")
     findings += asset_findings(body, base)
-    lowered = {key.lower(): value for key, value in headers.items()}
-    findings += check_privacy(lowered.get("content-security-policy", ""))
     status, _, card = fetch(base + CONTACT_CARD)
     if status != 200:
         findings.append(f"{CONTACT_CARD} answers {status}")

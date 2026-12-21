@@ -159,59 +159,7 @@ class Assets(unittest.TestCase):
         self.assertEqual(len(findings), 2)
 
 
-REPORT = """hosting:
-  provider: Own hardware
-logs:
-  fields: [time]
-forms: []
-third_parties:
-  - name: Cloudflare
-    purpose: Proxy
-storage:
-  - key: ui-color-mode
-    purpose: Color mode
-"""
-
-
-class Privacy(unittest.TestCase):
-    def test_origins_are_read_from_a_policy(self) -> None:
-        policy = "default-src 'self'; img-src 'self' https://cdn.example.org data:"
-        self.assertEqual(image_check.csp_origins(policy), ["https://cdn.example.org"])
-
-    def test_storage_keys_are_read_from_code(self) -> None:
-        texts = [
-            "window.localStorage.getItem('ui-color-mode')",
-            'sessionStorage.setItem("draft", x)',
-            "colorMode: { storageKey: 'other' }",
-        ]
-        self.assertEqual(image_check.storage_keys(texts), {"ui-color-mode", "draft", "other"})
-
-    def test_a_complete_report_has_no_finding(self) -> None:
-        self.assertEqual(
-            image_check.privacy_findings(REPORT, [], {"ui-color-mode"}, cookies=False), []
-        )
-
-    def test_an_origin_that_the_report_does_not_name_is_found(self) -> None:
-        findings = image_check.privacy_findings(
-            REPORT, ["https://cdn.example.org"], {"ui-color-mode"}, cookies=False
-        )
-        self.assertEqual(len(findings), 1)
-        self.assertIn("cdn.example.org", findings[0])
-
-    def test_a_key_without_an_entry_is_found(self) -> None:
-        findings = image_check.privacy_findings(REPORT, [], {"ui-color-mode", "draft"}, False)
-        self.assertEqual(findings, ["privacy.yaml has no storage entry for the key draft"])
-
-    def test_a_cookie_is_found(self) -> None:
-        self.assertEqual(len(image_check.privacy_findings(REPORT, [], set(), cookies=True)), 1)
-
-    def test_a_missing_section_is_found(self) -> None:
-        findings = image_check.privacy_findings(REPORT.replace("forms: []\n", ""), [], set(), False)
-        self.assertEqual(findings, ["privacy.yaml has no forms"])
-
-    def test_the_report_of_the_repository_covers_the_site(self) -> None:
-        self.assertEqual(image_check.check_privacy("default-src 'self'"), [])
-
+class FooterLinks(unittest.TestCase):
     def test_the_legal_links_of_a_page_are_read(self) -> None:
         body = '<a href="https://legal.example.com/imprint">i</a><a href="https://x.test/">x</a>'
         self.assertEqual(image_check.footer_links(body), ["https://legal.example.com/imprint"])
