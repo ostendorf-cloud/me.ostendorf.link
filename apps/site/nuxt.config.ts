@@ -31,12 +31,12 @@ export default defineNuxtConfig({
       // links to all of them.
       routes: [
         '/index.html',
-        '/de',
-        '/en',
-        '/de/vtech',
-        '/en/vtech',
-        '/de/dev',
-        '/en/dev',
+        '/de-DE',
+        '/en-US',
+        '/de-DE/vtech',
+        '/en-US/vtech',
+        '/de-DE/dev',
+        '/en-US/dev',
         '/robots.txt',
         '/sitemap.xml',
         '/404.html',
@@ -56,8 +56,8 @@ export default defineNuxtConfig({
     defaultLocale,
     baseUrl: settings.siteUrl,
     locales: [
-      { code: 'de', language: 'de-DE', name: 'Deutsch', file: 'de-DE.json' },
-      { code: 'en', language: 'en-US', name: 'English', file: 'en-US.json' },
+      { code: 'de-DE', language: 'de-DE', name: 'Deutsch', file: 'de-DE.json' },
+      { code: 'en-US', language: 'en-US', name: 'English', file: 'en-US.json' },
     ],
     // The language is in the path, and no cookie is set: the root page reads the browser.
     detectBrowserLanguage: false,

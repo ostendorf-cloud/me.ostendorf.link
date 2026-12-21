@@ -12,18 +12,18 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import seo_check  # noqa: E402
 
 BASE = "https://example.com"
-URL = BASE + "/de/vtech"
+URL = BASE + "/de-DE/vtech"
 
 
 def page_html(**changes: str) -> str:
     parts = {
-        "lang": "de",
+        "lang": "de-DE",
         "title": "A page",
         "description": '<meta name="description" content="About the page">',
         "canonical": f'<link rel="canonical" href="{URL}">',
         "alternates": "".join(
             f'<link rel="alternate" hreflang="{code}" href="{BASE}/{code}/vtech">'
-            for code in ("de", "en", "x-default")
+            for code in ("de-DE", "en-US", "x-default")
         ),
         "og": "".join(
             f'<meta property="{key}" content="https://example.com/og.png">'
@@ -62,15 +62,17 @@ class CheckPage(unittest.TestCase):
         self.assertTrue(any("canonical link is" in item for item in findings(canonical=other)))
 
     def test_a_missing_alternate_is_found(self) -> None:
-        only_english = '<link rel="alternate" hreflang="de" href="https://example.com/de/vtech">'
+        only_english = (
+            '<link rel="alternate" hreflang="de-DE" href="https://example.com/de-DE/vtech">'
+        )
         result = findings(alternates=only_english)
-        self.assertIn("no alternate link for en", result)
+        self.assertIn("no alternate link for en-US", result)
         self.assertIn("no alternate link for x-default", result)
 
     def test_an_alternate_on_another_origin_is_found(self) -> None:
         wrong = "".join(
             f'<link rel="alternate" hreflang="{code}" href="https://other.example.org/{code}">'
-            for code in ("de", "en", "x-default")
+            for code in ("de-DE", "en-US", "x-default")
         )
         self.assertTrue(any("want it below" in item for item in findings(alternates=wrong)))
 
@@ -110,8 +112,8 @@ class Helpers(unittest.TestCase):
         self.assertIn("https://a/2", result[0])
 
     def test_the_language_of_an_address(self) -> None:
-        self.assertEqual(seo_check.locale_of("https://a/en/vtech", ""), "en")
-        self.assertEqual(seo_check.locale_of("https://a/x", ""), "de")
+        self.assertEqual(seo_check.locale_of("https://a/en-US/vtech", ""), "en-US")
+        self.assertEqual(seo_check.locale_of("https://a/x", ""), "de-DE")
 
 
 class CheckSite(unittest.TestCase):
@@ -137,12 +139,12 @@ class CheckSite(unittest.TestCase):
                 "https://a/robots.txt": (200, b"Sitemap: https://a/sitemap.xml\n"),
                 "https://a/sitemap.xml": (
                     200,
-                    b"<urlset><url><loc>https://a/de/vtech</loc></url></urlset>",
+                    b"<urlset><url><loc>https://a/de-DE/vtech</loc></url></urlset>",
                 ),
             }
         )
         result = seo_check.check_site("s", "https://a", "", "/sitemap.xml", get=get)
-        self.assertIn("s: https://a/de/vtech answers 404", result)
+        self.assertIn("s: https://a/de-DE/vtech answers 404", result)
 
     def test_a_missing_extra_sitemap_in_robots_fails(self) -> None:
         get = self.serve(

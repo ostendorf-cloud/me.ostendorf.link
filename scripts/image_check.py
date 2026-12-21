@@ -32,7 +32,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = "/de/vtech/"
+PAGE = "/de-DE/vtech/"
 CONTACT_CARD = "/contact.vcf"
 PRIVACY = ROOT / "privacy.yaml"
 SITE_SOURCES = (ROOT / "apps" / "site" / "app", ROOT / "apps" / "site" / "public")

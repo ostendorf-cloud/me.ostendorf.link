@@ -8,13 +8,13 @@ const page = rootPage(readSettings({ SITE_URL: 'https://me.example.com' }))
 
 describe('rootPage', () => {
   it('refreshes to the start profile in German', () => {
-    expect(page).toContain('<meta http-equiv="refresh" content="0; url=/de/vtech/">')
+    expect(page).toContain('<meta http-equiv="refresh" content="0; url=/de-DE/vtech/">')
   })
 
   it('has a canonical link and a link for each language', () => {
-    expect(page).toContain('<link rel="canonical" href="https://me.example.com/de/vtech/">')
-    expect(page).toContain('href="/de/vtech/" lang="de">Deutsch')
-    expect(page).toContain('href="/en/vtech/" lang="en">English')
+    expect(page).toContain('<link rel="canonical" href="https://me.example.com/de-DE/vtech/">')
+    expect(page).toContain('href="/de-DE/vtech/" lang="de-DE">Deutsch')
+    expect(page).toContain('href="/en-US/vtech/" lang="en-US">English')
   })
 
   it('is not indexed and holds no inline script', () => {
