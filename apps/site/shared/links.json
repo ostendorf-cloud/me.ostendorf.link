@@ -1,0 +1,34 @@
+{
+  "vtech": {
+    "instagram": {
+      "handle": "@simonostendorf.vtech",
+      "href": "https://instagram.com/simonostendorf.vtech"
+    },
+    "website": {
+      "handle": "ostendorf.tech",
+      "href": "https://ostendorf.tech"
+    },
+    "email": {
+      "handle": "simon@ostendorf.tech",
+      "href": "mailto:simon@ostendorf.tech"
+    },
+    "facebook": {
+      "handle": "simonostendorf.vtech",
+      "href": "https://facebook.com/simonostendorf.vtech/"
+    }
+  },
+  "dev": {
+    "website": {
+      "handle": "ostendorf.dev",
+      "href": "https://ostendorf.dev"
+    },
+    "linkedin": {
+      "handle": "in/simonostendorf",
+      "href": "https://linkedin.com/in/simonostendorf"
+    },
+    "github": {
+      "handle": "@simonostendorf",
+      "href": "https://github.com/simonostendorf"
+    }
+  }
+}

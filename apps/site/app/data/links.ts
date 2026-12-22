@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import contact from '../../shared/contact.json'
+import links from '../../shared/links.json'
 import type { Profile } from '../../shared/settings'
 
 // The links of both profiles, in display order.
@@ -49,46 +50,16 @@ export function linksFor(profile: Profile, phone: string = contact.phone): reado
   if (profile === 'vtech') {
     return [
       ...phoneLinks(phone),
-      {
-        id: 'vtech-instagram',
-        icon: 'instagram',
-        label: 'Instagram',
-        handle: '@simonostendorf.vtech',
-        href: 'https://instagram.com/simonostendorf.vtech',
-      },
-      { id: 'vtech-website', icon: 'website', kind: 'website', handle: 'ostendorf.tech', href: 'https://ostendorf.tech' },
-      {
-        id: 'vtech-email',
-        icon: 'email',
-        kind: 'email',
-        handle: 'simon@ostendorf.tech',
-        href: 'mailto:simon@ostendorf.tech',
-      },
-      {
-        id: 'vtech-facebook',
-        icon: 'facebook',
-        label: 'Facebook',
-        handle: 'simonostendorf.vtech',
-        href: 'https://facebook.com/simonostendorf.vtech/',
-      },
+      { id: 'vtech-instagram', icon: 'instagram', label: 'Instagram', ...links.vtech.instagram },
+      { id: 'vtech-website', icon: 'website', kind: 'website', ...links.vtech.website },
+      { id: 'vtech-email', icon: 'email', kind: 'email', ...links.vtech.email },
+      { id: 'vtech-facebook', icon: 'facebook', label: 'Facebook', ...links.vtech.facebook },
     ]
   }
   return [
-    { id: 'dev-website', icon: 'website', kind: 'website', handle: 'ostendorf.dev', href: 'https://ostendorf.dev' },
+    { id: 'dev-website', icon: 'website', kind: 'website', ...links.dev.website },
     { id: 'dev-email', icon: 'email', kind: 'email', handle: contact.email, href: `mailto:${contact.email}` },
-    {
-      id: 'dev-linkedin',
-      icon: 'linkedin',
-      label: 'LinkedIn',
-      handle: 'in/simonostendorf',
-      href: 'https://linkedin.com/in/simonostendorf',
-    },
-    {
-      id: 'dev-github',
-      icon: 'github',
-      label: 'GitHub',
-      handle: '@simonostendorf',
-      href: 'https://github.com/simonostendorf',
-    },
+    { id: 'dev-linkedin', icon: 'linkedin', label: 'LinkedIn', ...links.dev.linkedin },
+    { id: 'dev-github', icon: 'github', label: 'GitHub', ...links.dev.github },
   ]
 }
