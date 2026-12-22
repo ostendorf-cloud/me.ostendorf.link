@@ -1,0 +1,21 @@
+me.ostendorf.link
+Copyright 2026 Simon Ostendorf
+
+The code of this repository is licensed under the Apache License, Version 2.0,
+see LICENSE.
+
+The content is not covered by that license. All rights reserved. The content
+consists of:
+
+  apps/site/i18n/locales/
+  apps/site/shared/contact.json
+  apps/site/shared/links.json
+  apps/site/public/contact.vcf
+  apps/site/public/favicon.svg
+  apps/site/app/components/VtechMark.vue
+  apps/site/app/components/DevMark.vue
+  .github/assets/wordmark.svg
+  .github/assets/wordmark-dark.svg
+
+The name, the contact data and the logos stay reserved where a code file quotes
+them.

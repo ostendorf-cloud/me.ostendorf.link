@@ -25,7 +25,12 @@ import subprocess
 from pathlib import Path
 
 # Paths that stay without a header, a directory prefix or a file. One reason each.
-EXEMPT_PATHS: tuple[str, ...] = ()
+EXEMPT_PATHS: tuple[str, ...] = (
+    # A logo drawn in code: content, see NOTICE.
+    "apps/site/app/components/VtechMark.vue",
+    # A logo drawn in code: content, see NOTICE.
+    "apps/site/app/components/DevMark.vue",
+)
 
 HEAD_LINES = 5
 

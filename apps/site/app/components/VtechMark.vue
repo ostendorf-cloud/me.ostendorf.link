@@ -1,4 +1,3 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 // The logo of the event technology profile: seven equalizer bars, each split by a fader gap.
 // The bars take their colors from the profile palette, so the logo follows light and dark.
