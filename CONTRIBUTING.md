@@ -13,6 +13,8 @@ The commit hook needs `python3` on the path.
 
 - `apps/site`: the Nuxt site. Pages, components and styles are in `app/`, texts in `i18n/locales/`, the settings and the head in `shared/`.
 - `apps/site/shared/contact.json`: the contact data. The page and the contact card read it.
+- `apps/site/shared/links.json`: the handles and addresses of the links.
+- `NOTICE`: lists the content files, which are all rights reserved. Add a new content file there, and to `EXEMPT_PATHS` in `scripts/license_files.py` when its type carries an SPDX line.
 - `scripts/vcard.py`: writes `apps/site/public/contact.vcf` from that file. Run `task generate` after a change and commit the file.
 - `build/site`: the image. `Containerfile`, the manifest of `static-server` and the placeholders of the build.
 - `charts/me.ostendorf.link`: the Helm chart. `release-me.yaml` and `.github/workflows/release.yaml` release the image and the chart; `scripts/release.py` holds the publish steps. A release writes `CHANGELOG.md`.

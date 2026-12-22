@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REQUIRED = (
     "README.md",
     "LICENSE",
+    "NOTICE",
     "CONTRIBUTING.md",
     "SECURITY.md",
     "CLAUDE.md",
@@ -58,6 +59,7 @@ TOP_LEVEL = frozenset(
         "CLAUDE.md",
         "CONTRIBUTING.md",
         "LICENSE",
+        "NOTICE",
         "README.md",
         "SECURITY.md",
         "Taskfile.yaml",

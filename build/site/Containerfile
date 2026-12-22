@@ -37,7 +37,7 @@ ARG REVISION=unknown
 LABEL org.opencontainers.image.title="me.ostendorf.link" \
       org.opencontainers.image.description="The link page of Simon Ostendorf, served by static-server" \
       org.opencontainers.image.source="https://github.com/ostendorf-cloud/me.ostendorf.link" \
-      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-Proprietary" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${REVISION}"
 

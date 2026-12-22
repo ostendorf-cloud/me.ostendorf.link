@@ -1,4 +1,3 @@
-<!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
 // The mark of the development profile: a picture of a shell prompt with a blinking cursor. It is
 // no text to read, so a screen reader gets the heading of the page. The words are the commands

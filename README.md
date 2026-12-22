@@ -78,4 +78,4 @@ See [SECURITY.md](SECURITY.md).
 
 ## 📄 License
 
-[Apache-2.0](LICENSE).
+The code is under [Apache-2.0](LICENSE). The content, meaning texts, contact data and logos, is all rights reserved, see [NOTICE](NOTICE).
