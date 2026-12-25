@@ -6,9 +6,10 @@ The site is built as the image builds it (placeholders in the files). This scrip
 
 Every page that the sitemap lists must answer 200 and have one h1, a unique title, a description,
 one absolute canonical link that names the page, alternate links for every language and
-x-default, Open Graph and Twitter card data, and no placeholder. When a page names a picture for
-the link preview, the picture must exist at 1200 by 630 pixels on the origin of the page; the site
-has none yet. robots.txt must name the sitemap, and a page that is not listed is not checked.
+x-default, Open Graph and Twitter card data, and no placeholder. It must name a picture for the
+link preview, with its width, height and alternative text, and the picture must be a PNG of 1200
+by 630 pixels on the origin of the page. robots.txt must name the sitemap, and a page that is not
+listed is not checked.
 
 Usage:
     python scripts/seo_check.py
@@ -152,7 +153,18 @@ def check_page(page: Page, url: str, base: str, locales: Sequence[str]) -> list[
             findings.append(
                 f"the alternate link for {want} is {href}, want it below {origin}{base}"
             )
-    for key in ("og:title", "og:description", "og:url", "og:type", "twitter:card"):
+    for key in (
+        "og:title",
+        "og:description",
+        "og:url",
+        "og:type",
+        "og:image",
+        "og:image:width",
+        "og:image:height",
+        "og:image:alt",
+        "twitter:card",
+        "twitter:image",
+    ):
         if not page.meta.get(key):
             findings.append(f"no {key}")
     image = page.meta.get("og:image", "")
@@ -188,6 +200,26 @@ def fetch(url: str) -> tuple[int, dict[str, str], bytes]:
             return response.status, dict(response.headers), response.read()
     except urllib.error.HTTPError as error:
         return error.code, dict(error.headers), error.read()
+
+
+def check_picture(image: str, get: Fetch) -> list[str]:
+    """Findings for the picture of a link preview."""
+    status, headers, data = get(image)
+    if status != 200:
+        return [f"the preview picture {image} answers {status}"]
+    content_type = headers.get("Content-Type", "")
+    if content_type != "image/png":
+        return [
+            f"the preview picture {image} has the Content-Type {content_type!r}, want image/png"
+        ]
+    size = png_size(data)
+    if size is None:
+        return [f"the preview picture {image} is no PNG"]
+    if size != OG_SIZE:
+        return [
+            f"the preview picture {image} is {size[0]}x{size[1]}, want {OG_SIZE[0]}x{OG_SIZE[1]}"
+        ]
+    return []
 
 
 def check_site(
@@ -238,6 +270,7 @@ def check_site(
     if not pages:
         findings.append(f"{prefix}the sitemap lists no page")
     titles: dict[str, str] = {}
+    pictures: dict[str, None] = {}
     for url in pages:
         if MARKER in url:
             findings.append(f"{prefix}{url}: the sitemap holds a placeholder")
@@ -260,24 +293,14 @@ def check_site(
             findings.append(f"{prefix}{url}: an indexable page says noindex")
         page = parse_page(text)
         titles[url] = page.title
+        if image := page.meta.get("og:image", ""):
+            pictures[image] = None
         findings += [f"{prefix}{url}: {f}" for f in check_page(page, url, base, LOCALES)]
         if page.lang != locale_of(url, base):
             findings.append(f"{prefix}{url}: lang is {page.lang}, want {locale_of(url, base)}")
     findings += [f"{prefix}{f}" for f in check_unique_titles(titles)]
-    # The picture of the link preview of the first page.
-    if pages:
-        first = parse_page(get(pages[0])[2].decode("utf-8", "replace"))
-        image = first.meta.get("og:image", "")
-        if image:
-            status, headers, data = get(image)
-            size = png_size(data)
-            if status != 200 or not headers.get("Content-Type", "").startswith("image/"):
-                findings.append(f"{prefix}the preview picture {image} answers {status}")
-            elif size is not None and size != OG_SIZE:
-                findings.append(
-                    f"{prefix}the preview picture is {size[0]}x{size[1]}, "
-                    f"want {OG_SIZE[0]}x{OG_SIZE[1]}"
-                )
+    for image in pictures:
+        findings += [f"{prefix}{f}" for f in check_picture(image, get)]
     return findings
 
 

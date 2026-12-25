@@ -186,7 +186,7 @@ tasks:
       - python scripts/image_check.py --engine {{.ENGINE}}
 
   check:seo:
-    desc: Search engine data of the site, built as the image builds it. Every listed page answers 200 and has one h1, a unique title, a description, a canonical link, alternate links for every language and x-default, Open Graph data and no placeholder
+    desc: Search engine data of the site, built as the image builds it. Every listed page answers 200 and has one h1, a unique title, a description, a canonical link, alternate links for every language and x-default, Open Graph data with its preview picture, a PNG of 1200x630, and no placeholder
     deps: [build]
     cmds:
       - python scripts/seo_check.py
@@ -198,9 +198,21 @@ tasks:
       - ruff check --fix .
 
   generate:
-    desc: Write the generated files, the contact card of the site
+    desc: Write the generated files, the contact card and the link preview pictures of the site
+    deps:
+      - generate:vcard
+      - generate:og-images
+
+  generate:vcard:
+    desc: Write the contact card apps/site/public/contact.vcf from the contact data
     cmds:
       - python scripts/vcard.py write
+
+  generate:og-images:
+    desc: Draw the link preview pictures, 1200x630, one per profile and language, into apps/site/public/og
+    deps: [install:web]
+    cmds:
+      - pnpm --filter @me.ostendorf.link/site exec node scripts/og-image.ts
 
   gitignore:sync:
     desc: Render the managed region of the .gitignore again

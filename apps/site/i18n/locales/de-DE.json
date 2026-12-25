@@ -23,6 +23,10 @@
     "description": {
       "vtech": "Simon Ostendorf, Veranstaltungstechnik: Ton, Licht und Video. Alle Kanäle und Kontaktdaten.",
       "dev": "Simon Ostendorf, DevOps und Cloud Engineer. GitHub, LinkedIn und Kontakt."
+    },
+    "imageAlt": {
+      "vtech": "Logo und Name von Simon Ostendorf, Veranstaltungstechnik",
+      "dev": "Shell-Prompt und Name von Simon Ostendorf, DevOps & Cloud Engineer"
     }
   },
   "nav": {
