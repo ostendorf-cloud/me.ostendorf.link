@@ -12,6 +12,7 @@ consists of:
   apps/site/shared/links.json
   apps/site/public/contact.vcf
   apps/site/public/favicon.svg
+  apps/site/public/og/
   apps/site/app/components/VtechMark.vue
   apps/site/app/components/DevMark.vue
   .github/assets/wordmark.svg

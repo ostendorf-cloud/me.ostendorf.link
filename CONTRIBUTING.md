@@ -16,6 +16,7 @@ The commit hook needs `python3` on the path.
 - `apps/site/shared/links.json`: the handles and addresses of the links.
 - `NOTICE`: lists the content files, which are all rights reserved. Add a new content file there, and to `EXEMPT_PATHS` in `scripts/license_files.py` when its type carries an SPDX line.
 - `scripts/vcard.py`: writes `apps/site/public/contact.vcf` from that file. Run `task generate` after a change and commit the file.
+- `apps/site/scripts/og-image.ts`: draws the link preview pictures `apps/site/public/og/*.png` from the message texts and the profile colors. Run `task generate:og-images` after a change of the name, a subtitle or a color, look at the pictures and commit them.
 - `build/site`: the image. `Containerfile`, the manifest of `static-server` and the placeholders of the build.
 - `charts/me.ostendorf.link`: the Helm chart. `release-me.yaml` and `.github/workflows/release.yaml` release the image and the chart; `scripts/release.py` holds the publish steps. A release writes `CHANGELOG.md`.
 
