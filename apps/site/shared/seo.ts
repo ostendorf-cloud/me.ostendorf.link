@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
+import { ogHeight, ogUrl, ogWidth } from './og'
 import { defaultLocale, defaultProfile, locales, pageUrl, profiles, type Profile, type Settings } from './settings'
 
 // The head of a page and the two files for search engines. Pure functions, so tests can read them.
@@ -10,6 +11,8 @@ export interface HeadInput {
   profile: Profile
   title: string
   description: string
+  /** What the picture of the link preview shows. */
+  imageAlt: string
 }
 
 // The language of a locale in the form of Open Graph: de_DE.
@@ -18,8 +21,9 @@ const ogLocales: Record<string, string> = { 'de-DE': 'de_DE', 'en-US': 'en_US' }
 type LinkTag = { rel: 'canonical'; href: string } | { rel: 'alternate'; hreflang: string; href: string }
 
 export function buildHead(input: HeadInput) {
-  const { settings, locale, profile, title, description } = input
+  const { settings, locale, profile, title, description, imageAlt } = input
   const canonical = pageUrl(settings, locale, profile)
+  const image = ogUrl(settings, locale, profile)
   const meta = [
     { name: 'description', content: description },
     { property: 'og:type', content: 'website' },
@@ -31,7 +35,12 @@ export function buildHead(input: HeadInput) {
     ...locales
       .filter((other) => other !== locale)
       .map((other) => ({ property: 'og:locale:alternate', content: ogLocales[other] ?? other })),
-    { name: 'twitter:card', content: 'summary' },
+    { property: 'og:image', content: image },
+    { property: 'og:image:width', content: String(ogWidth) },
+    { property: 'og:image:height', content: String(ogHeight) },
+    { property: 'og:image:alt', content: imageAlt },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { name: 'twitter:image', content: image },
     { name: 'twitter:title', content: title },
     { name: 'twitter:description', content: description },
   ]

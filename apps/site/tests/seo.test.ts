@@ -11,6 +11,7 @@ const input = {
   profile: 'dev' as const,
   title: 'Simon Ostendorf · Development',
   description: 'Links of the developer.',
+  imageAlt: 'Shell prompt and name.',
 }
 
 describe('buildHead', () => {
@@ -39,7 +40,16 @@ describe('buildHead', () => {
     expect(head.meta).toContainEqual({ property: 'og:url', content: 'https://me.example.com/en-US/dev/' })
     expect(head.meta).toContainEqual({ property: 'og:locale', content: 'en_US' })
     expect(head.meta).toContainEqual({ property: 'og:locale:alternate', content: 'de_DE' })
-    expect(head.meta).toContainEqual({ name: 'twitter:card', content: 'summary' })
+    expect(head.meta).toContainEqual({ name: 'twitter:card', content: 'summary_large_image' })
+  })
+
+  it('names the preview picture of the profile and the language', () => {
+    const image = 'https://me.example.com/og/dev-en-US.png'
+    expect(head.meta).toContainEqual({ property: 'og:image', content: image })
+    expect(head.meta).toContainEqual({ property: 'og:image:width', content: '1200' })
+    expect(head.meta).toContainEqual({ property: 'og:image:height', content: '630' })
+    expect(head.meta).toContainEqual({ property: 'og:image:alt', content: input.imageAlt })
+    expect(head.meta).toContainEqual({ name: 'twitter:image', content: image })
   })
 
   it('has structured data that is JSON and cannot end its script element', () => {

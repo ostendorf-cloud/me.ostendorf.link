@@ -15,6 +15,26 @@ BASE = "https://example.com"
 URL = BASE + "/de-DE/vtech"
 
 
+def picture_tags(without: str = "", origin: str = BASE) -> str:
+    tags = {
+        "og:image": f"{origin}/og.png",
+        "og:image:width": "1200",
+        "og:image:height": "630",
+        "og:image:alt": "What the picture shows",
+        "twitter:image": f"{origin}/og.png",
+    }
+    return "".join(
+        f'<meta property="{key}" content="{value}">'
+        for key, value in tags.items()
+        if key != without
+    )
+
+
+def png(width: int, height: int) -> bytes:
+    header = b"\x89PNG\r\n\x1a\n" + struct.pack(">I", 13) + b"IHDR"
+    return header + struct.pack(">II", width, height)
+
+
 def page_html(**changes: str) -> str:
     parts = {
         "lang": "de-DE",
@@ -29,7 +49,8 @@ def page_html(**changes: str) -> str:
             f'<meta property="{key}" content="https://example.com/og.png">'
             for key in ("og:title", "og:description", "og:url", "og:type")
         )
-        + '<meta name="twitter:card" content="summary">',
+        + '<meta name="twitter:card" content="summary_large_image">'
+        + picture_tags(),
         "body": "<h1>Page</h1>",
         **changes,
     }
@@ -77,13 +98,14 @@ class CheckPage(unittest.TestCase):
         self.assertTrue(any("want it below" in item for item in findings(alternates=wrong)))
 
     def test_a_preview_picture_on_another_origin_is_found(self) -> None:
-        other = (
-            '<meta property="og:image" content="https://cdn.example.org/og.png">'
-            '<meta property="og:title" content="t"><meta property="og:description" content="d">'
-            '<meta property="og:url" content="u"><meta property="og:type" content="website">'
-            '<meta name="twitter:card" content="summary">'
-        )
-        self.assertTrue(any("not on the origin" in item for item in findings(og=other)))
+        og = picture_tags(origin="https://cdn.example.org")
+        self.assertTrue(any("not on the origin" in item for item in findings(og=og)))
+
+    def test_missing_data_of_the_preview_picture_is_found(self) -> None:
+        for key in ("og:image", "og:image:width", "og:image:height", "og:image:alt"):
+            with self.subTest(key):
+                self.assertIn(f"no {key}", findings(og=picture_tags(without=key)))
+        self.assertIn("no twitter:image", findings(og=picture_tags(without="twitter:image")))
 
     def test_structured_data_must_be_json(self) -> None:
         bad = '<script type="application/ld+json">{nope</script>'
@@ -157,6 +179,45 @@ class CheckSite(unittest.TestCase):
             "s", "https://a", "", "/sitemap.xml", ["https://a/docs/sitemap_index.xml"], get=get
         )
         self.assertTrue(any("robots.txt does not name https://a/docs" in item for item in result))
+
+    def picture_findings(self, answer: tuple[int, bytes] | None) -> list[str]:
+        """The findings about pictures of a site with two pages. Only the second differs."""
+        pages = ["https://a/de-DE/vtech", "https://a/en-US/vtech"]
+        files = {
+            "https://a/robots.txt": (200, b"Sitemap: https://a/sitemap.xml\n"),
+            "https://a/sitemap.xml": (
+                200,
+                "".join(f"<loc>{page}</loc>" for page in pages).encode(),
+            ),
+            "https://a/1.png": (200, png(1200, 630)),
+        }
+        for number, page in enumerate(pages, 1):
+            tag = f'<meta property="og:image" content="https://a/{number}.png">'
+            files[page] = (200, tag.encode())
+        if answer:
+            files["https://a/2.png"] = answer
+        result = seo_check.check_site("s", "https://a", "", "/sitemap.xml", get=self.serve(files))
+        return [item for item in result if "preview picture" in item]
+
+    def test_good_pictures_have_no_finding(self) -> None:
+        self.assertEqual(self.picture_findings((200, png(1200, 630))), [])
+
+    def test_a_picture_of_a_later_page_that_answers_404_fails(self) -> None:
+        self.assertEqual(
+            self.picture_findings(None), ["s: the preview picture https://a/2.png answers 404"]
+        )
+
+    def test_a_picture_that_is_no_png_fails(self) -> None:
+        self.assertEqual(
+            self.picture_findings((200, b"<html></html>")),
+            ["s: the preview picture https://a/2.png is no PNG"],
+        )
+
+    def test_a_picture_of_the_wrong_size_fails(self) -> None:
+        self.assertEqual(
+            self.picture_findings((200, png(600, 315))),
+            ["s: the preview picture https://a/2.png is 600x315, want 1200x630"],
+        )
 
 
 if __name__ == "__main__":

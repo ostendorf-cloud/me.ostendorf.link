@@ -186,7 +186,7 @@ tasks:
       - python scripts/image_check.py --engine {{.ENGINE}}
 
   check:seo:
-    desc: Search engine data of the site, built as the image builds it. Every listed page answers 200 and has one h1, a unique title, a description, a canonical link, alternate links for every language and x-default, Open Graph data and no placeholder
+    desc: Search engine data of the site, built as the image builds it. Every listed page answers 200 and has one h1, a unique title, a description, a canonical link, alternate links for every language and x-default, Open Graph data with its preview picture, a PNG of 1200x630, and no placeholder
     deps: [build]
     cmds:
       - python scripts/seo_check.py
