@@ -120,6 +120,58 @@ test.describe('switches', () => {
     const keys = await page.evaluate(() => Object.keys(window.localStorage))
     expect(keys).toEqual(['ui-color-mode'])
   })
+
+  test('both header menus work with the keyboard', async ({ page }) => {
+    await page.goto('/en-US/vtech')
+    const banner = page.getByRole('banner')
+    const language = banner.getByRole('button', { name: /^Language/ })
+    const theme = banner.getByRole('button', { name: 'Theme' })
+    const menu = page.getByRole('menu')
+    const items = page.getByRole('menuitemradio')
+
+    await language.focus()
+    await page.keyboard.press('Tab')
+    await expect(theme).toBeFocused()
+    // The page is prerendered, so a key before the page has loaded opens nothing: try again until it does.
+    await expect(async () => {
+      await theme.press('Enter')
+      await expect(menu).toBeVisible({ timeout: 1000 })
+    }).toPass({ timeout: 15_000 })
+    await expect(items).toHaveText(['Light', 'Dark', 'System'])
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+    await expect(theme).toBeFocused()
+
+    await page.keyboard.press('Enter')
+    await expect(menu).toBeVisible()
+    await page.keyboard.press('Home')
+    await expect(items.filter({ hasText: 'Light' })).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(items.filter({ hasText: 'Dark' })).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('html.dark')).toHaveCount(1)
+  })
+
+  test('the color mode is stored only while it is not system', async ({ page }) => {
+    const stored = () => page.evaluate(() => window.localStorage.getItem('ui-color-mode'))
+    await page.goto('/en-US/vtech')
+    // An open menu shows that the page runs: only then does a missing key say something.
+    await openMenu(page, /^Theme/, 'Dark')
+    await expect.poll(stored).toBeNull()
+    await page.getByRole('menuitemradio', { name: 'Dark' }).click()
+    await expect.poll(stored).toBe('dark')
+    await openMenu(page, /^Theme/, 'System')
+    await page.getByRole('menuitemradio', { name: 'System' }).click()
+    await expect.poll(stored).toBeNull()
+  })
+
+  test('the color mode button shows the icon of the stored choice', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('ui-color-mode', 'dark'))
+    await page.goto('/en-US/vtech')
+    const icon = page.getByRole('banner').getByRole('button', { name: 'Theme' }).locator('svg:visible')
+    await expect(icon).toHaveCount(1)
+    await expect(icon).toHaveClass(/(^|\s)theme-icon-dark(\s|$)/)
+  })
 })
 
 test.describe('the root page leads to the start profile', () => {
@@ -198,11 +250,19 @@ test('an unknown address answers 404 with the page of the site', async ({ page }
 })
 
 for (const entry of pages) {
-  test(`/${entry.locale}/${entry.profile} does not scroll sideways at 360 pixels`, async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 800 })
+  test(`/${entry.locale}/${entry.profile} does not scroll sideways at 360, 768 and 1280 pixels`, async ({ page }) => {
     await page.goto(`/${entry.locale}/${entry.profile}`)
-    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    expect(sideways).toBeLessThanOrEqual(0)
+    const banner = page.getByRole('banner')
+    const language = banner.getByRole('button', { name: /^(Sprache|Language):/ })
+    const theme = banner.getByRole('button', { name: /^(Farbschema|Theme)$/ })
+    for (const width of [360, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 })
+      const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(sideways, `${width} pixels`).toBeLessThanOrEqual(0)
+      await expect(language).toBeVisible()
+      await expect(theme).toBeVisible()
+      expect((await theme.boundingBox())?.y, `${width} pixels`).toBe((await language.boundingBox())?.y)
+    }
   })
 }
 
