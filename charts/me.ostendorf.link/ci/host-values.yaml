@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# A host with both routing resources, a TLS secret and the legal links.
+# A host with both routing resources, a TLS secret, the legal links and an operator.
 ingressEnabled: true
 ingressClassName: nginx
 httpRouteEnabled: true
@@ -8,5 +8,13 @@ httpRouteParentRefs:
     namespace: infra
 ingressHost: me.example.com
 ingressTlsSecret: me-example-tls
-imprintUrl: https://example.com/imprint
-privacyUrl: https://example.com/privacy
+imprintUrl: https://me.example.com/imprint
+privacyUrl: https://me.example.com/privacy
+privacySelfHosting: true
+# A made-up operator.
+operator:
+  name: Erika Beispiel
+  street: Beispielweg 1
+  postalCode: "12345"
+  city: Beispielstadt
+  email: erika@example.com

@@ -1,14 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { ogHeight, ogUrl, ogWidth } from './og'
-import { defaultLocale, defaultProfile, locales, pageUrl, profiles, type Profile, type Settings } from './settings'
+import {
+  defaultLocale,
+  defaultProfile,
+  isProfile,
+  legalPages,
+  locales,
+  pageUrl,
+  profiles,
+  type PageName,
+  type Settings,
+} from './settings'
 
 // The head of a page and the two files for search engines. Pure functions, so tests can read them.
 
 export interface HeadInput {
   settings: Settings
   locale: string
-  profile: Profile
+  page: PageName
   title: string
   description: string
   /** What the picture of the link preview shows. */
@@ -21,9 +31,10 @@ const ogLocales: Record<string, string> = { 'de-DE': 'de_DE', 'en-US': 'en_US' }
 type LinkTag = { rel: 'canonical'; href: string } | { rel: 'alternate'; hreflang: string; href: string }
 
 export function buildHead(input: HeadInput) {
-  const { settings, locale, profile, title, description, imageAlt } = input
-  const canonical = pageUrl(settings, locale, profile)
-  const image = ogUrl(settings, locale, profile)
+  const { settings, locale, page, title, description, imageAlt } = input
+  const canonical = pageUrl(settings, locale, page)
+  // A legal page has no picture of its own: it shows the one of the start profile.
+  const image = ogUrl(settings, locale, isProfile(page) ? page : defaultProfile)
   const meta = [
     { name: 'description', content: description },
     { property: 'og:type', content: 'website' },
@@ -49,9 +60,9 @@ export function buildHead(input: HeadInput) {
     ...locales.map((other) => ({
       rel: 'alternate' as const,
       hreflang: other,
-      href: pageUrl(settings, other, profile),
+      href: pageUrl(settings, other, page),
     })),
-    { rel: 'alternate', hreflang: 'x-default', href: pageUrl(settings, defaultLocale, profile) },
+    { rel: 'alternate', hreflang: 'x-default', href: pageUrl(settings, defaultLocale, page) },
   ]
   const script = [{ type: 'application/ld+json' as const, innerHTML: structuredData(input) }]
   return { htmlAttrs: { lang: locale }, title, meta, link, script }
@@ -61,20 +72,21 @@ export function buildHead(input: HeadInput) {
 const lessThan = '\\' + 'u003c'
 
 /**
- * The structured data of the page for search engines: the page and the person it is about. It
- * holds only what the page says: the name, the description, the address and the language.
+ * The structured data of the page for search engines: the page, and on a profile page the person
+ * it is about. It holds only what the page says: the name, the description, the address and the
+ * language.
  */
 export function structuredData(input: HeadInput): string {
-  const { settings, locale, profile, description } = input
-  const page = pageUrl(settings, locale, profile)
+  const { settings, locale, page, description } = input
+  const url = pageUrl(settings, locale, page)
   const graph = [
     {
-      '@type': 'ProfilePage',
-      '@id': `${page}#page`,
-      url: page,
+      '@type': isProfile(page) ? 'ProfilePage' : 'WebPage',
+      '@id': `${url}#page`,
+      url,
       inLanguage: locale,
       description,
-      mainEntity: { '@type': 'Person', name: 'Simon Ostendorf' },
+      ...(isProfile(page) ? { mainEntity: { '@type': 'Person', name: 'Simon Ostendorf' } } : {}),
     },
   ]
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', lessThan)
@@ -86,17 +98,17 @@ export function robotsTxt(settings: Settings): string {
 }
 
 export function sitemapXml(settings: Settings): string {
-  const entries = profiles
-    .flatMap((profile) => locales.map((locale) => ({ profile, locale })))
-    .map(({ profile, locale }) => {
+  const entries = [...profiles, ...legalPages]
+    .flatMap((page) => locales.map((locale) => ({ page, locale })))
+    .map(({ page, locale }) => {
       const alternates = [
         ...locales.map(
           (other) =>
-            `    <xhtml:link rel="alternate" hreflang="${other}" href="${pageUrl(settings, other, profile)}"/>`,
+            `    <xhtml:link rel="alternate" hreflang="${other}" href="${pageUrl(settings, other, page)}"/>`,
         ),
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(settings, defaultLocale, profile)}"/>`,
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${pageUrl(settings, defaultLocale, page)}"/>`,
       ].join('\n')
-      return `  <url>\n    <loc>${pageUrl(settings, locale, profile)}</loc>\n${alternates}\n  </url>`
+      return `  <url>\n    <loc>${pageUrl(settings, locale, page)}</loc>\n${alternates}\n  </url>`
     })
     .join('\n')
   return (

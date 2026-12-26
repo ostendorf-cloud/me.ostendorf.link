@@ -15,9 +15,16 @@ services:
       - "127.0.0.1:3200:3000"
     environment:
       STATIC_SERVER_PUBLIC_URL: http://127.0.0.1:3200
-      # A link with an empty address is removed from the page. Set both to see the footer links.
-      STATIC_SERVER_VAR_IMPRINT_URL: ${IMPRINT_URL:-https://example.com/imprint}
-      STATIC_SERVER_VAR_PRIVACY_URL: ${PRIVACY_URL:-https://example.com/privacy}
+      # The footer links the pages of this site. A link with an empty address is removed.
+      STATIC_SERVER_VAR_IMPRINT_URL: ${IMPRINT_URL-http://127.0.0.1:3200/imprint}
+      STATIC_SERVER_VAR_PRIVACY_URL: ${PRIVACY_URL-http://127.0.0.1:3200/privacy}
+      # A made-up operator, for local use only. The deployment sets the real one.
+      STATIC_SERVER_VAR_OPERATOR_NAME: Erika Beispiel
+      STATIC_SERVER_VAR_OPERATOR_STREET: Beispielweg 1
+      STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE: "12345"
+      STATIC_SERVER_VAR_OPERATOR_CITY: Beispielstadt
+      STATIC_SERVER_VAR_OPERATOR_EMAIL: erika@example.com
+      STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING: "true"
     healthcheck:
       # The image has no shell: the binary checks itself.
       test: ["CMD", "/static-server", "healthcheck"]

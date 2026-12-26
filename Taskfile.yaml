@@ -169,7 +169,7 @@ tasks:
       - pnpm --filter @me.ostendorf.link/site exec eslint .
 
   check:site-test:
-    desc: Vitest tests of the settings, the head, the links and the root page of the site
+    desc: Vitest tests of the settings, the head, the links and the start pages of the site
     deps: [install:web]
     cmds:
       - pnpm --filter @me.ostendorf.link/site exec vitest run

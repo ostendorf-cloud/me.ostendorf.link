@@ -18,6 +18,9 @@ const pages = [
 
 const schemes = ['light', 'dark'] as const
 
+// The server without legal addresses and operator: playwright.config.ts.
+const bare = 'http://127.0.0.1:4274'
+
 // The page is prerendered, so a click before the page has loaded opens nothing: try again until it does.
 async function openMenu(page: Page, button: RegExp, item: string) {
   await expect(async () => {
@@ -112,13 +115,23 @@ test.describe('switches', () => {
     await expect(page.locator('html.dark')).toHaveCount(1)
   })
 
-  test('the site sets no cookie and stores the color mode only', async ({ page, context }) => {
+  test('the site sets no cookie and stores the color mode and the language only after a choice', async ({
+    page,
+    context,
+  }) => {
+    const keys = () => page.evaluate(() => Object.keys(window.localStorage).sort())
     await page.goto('/de-DE/vtech')
+    // An open menu shows that the page runs: only then does a missing key say something.
     await openMenu(page, /^Farbschema/, 'Hell')
+    expect(await keys()).toEqual([])
     await page.getByRole('menuitemradio', { name: 'Hell' }).click()
+    await openMenu(page, /^Sprache/, 'English')
+    await page.getByRole('menuitemradio', { name: 'English' }).click()
+    await expect(page).toHaveURL(/\/en-US\/vtech$/)
+    expect(await keys()).toEqual(['ui-color-mode', 'ui-locale'])
     expect(await context.cookies()).toEqual([])
-    const keys = await page.evaluate(() => Object.keys(window.localStorage))
-    expect(keys).toEqual(['ui-color-mode'])
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/en-US\/vtech\/$/)
   })
 
   test('both header menus work with the keyboard', async ({ page }) => {
@@ -174,7 +187,7 @@ test.describe('switches', () => {
   })
 })
 
-test.describe('the root page leads to the start profile', () => {
+test.describe('an address without a language', () => {
   for (const [language, target] of [
     ['de-DE', '/de-DE/vtech'],
     ['en-US', '/en-US/vtech'],
@@ -192,13 +205,37 @@ test.describe('the root page leads to the start profile', () => {
     })
   }
 
-  test('without a script the root page still refreshes to the start profile', async ({ browser }) => {
+  test('a stored language wins over the one of the browser', async ({ browser }) => {
+    const context = await browser.newContext({ locale: 'de-DE' })
+    const page = await context.newPage()
+    await page.addInitScript(() => window.localStorage.setItem('ui-locale', 'en-US'))
+    await page.goto('/')
+    await expect(page).toHaveURL(/\/en-US\/vtech\/$/)
+    await context.close()
+  })
+
+  test('without a script the root page has a link for each language and stays', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false })
     const page = await context.newPage()
     await page.goto('/')
-    await expect(page).toHaveURL(/\/de-DE\/vtech\/?$/)
+    await expect(page.getByRole('link', { name: 'Deutsch' })).toHaveAttribute('href', '/de-DE/vtech/')
+    await expect(page.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en-US/vtech/')
+    await expect(page).toHaveURL(/\/$/)
+    expect(new URL(page.url()).pathname).toBe('/')
     await context.close()
   })
+
+  for (const path of ['/imprint', '/privacy']) {
+    for (const language of ['de-DE', 'en-US']) {
+      test(`${path} in a browser set to ${language} leads to the page in that language`, async ({ browser }) => {
+        const context = await browser.newContext({ locale: language })
+        const page = await context.newPage()
+        await page.goto(path)
+        await expect(page).toHaveURL(new RegExp(`/${language}${path}/$`))
+        await context.close()
+      })
+    }
+  }
 
   test('/de-DE and /en-US lead to the start profile and are not indexed', async ({ page }) => {
     await page.goto('/en-US')
@@ -231,15 +268,83 @@ test('the contact card downloads as simon-ostendorf.vcf', async ({ page }) => {
 })
 
 test.describe('footer', () => {
-  test('has the imprint from the settings and not a privacy link that is not set', async ({ page }) => {
+  test('has both legal links with the addresses of the settings', async ({ page }) => {
     await page.goto('/de-DE/vtech')
     const footer = page.getByRole('contentinfo')
-    await expect(footer.getByRole('link', { name: /Impressum/ })).toHaveAttribute('href', 'https://example.com/imprint')
-    await expect(footer.getByRole('link', { name: /Datenschutz/ })).toHaveCount(0)
+    await expect(footer.getByRole('link', { name: 'Impressum' })).toHaveAttribute('href', 'https://example.com/imprint')
+    await expect(footer.getByRole('link', { name: 'Datenschutz' })).toHaveAttribute('href', 'https://example.com/privacy')
     await expect(footer.getByRole('link', { name: 'Quellcode' })).toHaveAttribute(
       'href',
       'https://github.com/example/me.ostendorf.link',
     )
+  })
+
+  test('has no legal link without the addresses', async ({ page }) => {
+    await page.goto(`${bare}/de-DE/vtech`)
+    const footer = page.getByRole('contentinfo')
+    await expect(footer.getByRole('link', { name: 'Quellcode' })).toBeVisible()
+    await expect(footer.getByRole('link', { name: /Impressum|Datenschutz/ })).toHaveCount(0)
+  })
+})
+
+const legalPages = [
+  { path: '/de-DE/imprint', heading: 'Impressum', own: null },
+  { path: '/en-US/imprint', heading: 'Imprint', own: null },
+  { path: '/de-DE/privacy', heading: 'Datenschutzerklärung', own: 'Anfrage per WhatsApp' },
+  { path: '/en-US/privacy', heading: 'Privacy policy', own: 'Inquiry via WhatsApp' },
+]
+
+/** Collects the errors of the page and of the console. */
+function errorsOf(page: Page): string[] {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  return errors
+}
+
+test.describe('legal pages', () => {
+  for (const entry of legalPages) {
+    test(`${entry.path} shows the operator and can be indexed`, async ({ page }) => {
+      const errors = errorsOf(page)
+      await page.goto(entry.path)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.heading)
+      await expect(page.getByRole('main')).toContainText('Erika Beispiel')
+      if (entry.own) await expect(page.getByRole('heading', { name: entry.own })).toBeVisible()
+      await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+      expect(await page.content()).not.toContain('__ss_')
+      expect(errors).toEqual([])
+    })
+
+    test(`${entry.path} shows the title and one sentence without the operator`, async ({ page }) => {
+      const errors = errorsOf(page)
+      await page.goto(`${bare}${entry.path}`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.heading)
+      await expect(page.getByRole('main')).toContainText(
+        entry.path.startsWith('/de')
+          ? 'Für diese Installation sind keine Angaben zum Betreiber hinterlegt.'
+          : 'No details of the operator are set for this installation.',
+      )
+      await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveCount(0)
+      expect(await page.content()).not.toContain('__ss_')
+      expect(errors).toEqual([])
+    })
+
+    for (const scheme of schemes) {
+      test(`${entry.path} in ${scheme} mode has no accessibility finding`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' })
+        await page.goto(entry.path)
+        await expect(page.locator(scheme === 'dark' ? 'html.dark' : 'html.light')).toHaveCount(1)
+        const result = await new AxeBuilder({ page }).analyze()
+        expect(result.violations.flatMap((v) => v.nodes.map((node) => `${v.id}: ${node.target.join(' ')}`))).toEqual([])
+      })
+    }
+  }
+
+  test('the sitemap lists them', async ({ page }) => {
+    const sitemap = await (await page.request.get('/sitemap.xml')).text()
+    for (const entry of legalPages) expect(sitemap).toContain(`${entry.path}/</loc>`)
   })
 })
 
@@ -249,9 +354,12 @@ test('an unknown address answers 404 with the page of the site', async ({ page }
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
-for (const entry of pages) {
-  test(`/${entry.locale}/${entry.profile} does not scroll sideways at 360, 768 and 1280 pixels`, async ({ page }) => {
-    await page.goto(`/${entry.locale}/${entry.profile}`)
+for (const path of [
+  ...pages.map((entry) => `/${entry.locale}/${entry.profile}`),
+  ...legalPages.map((entry) => entry.path),
+]) {
+  test(`${path} does not scroll sideways at 360, 768 and 1280 pixels`, async ({ page }) => {
+    await page.goto(path)
     const banner = page.getByRole('banner')
     const language = banner.getByRole('button', { name: /^(Sprache|Language):/ })
     const theme = banner.getByRole('button', { name: /^(Farbschema|Theme)$/ })

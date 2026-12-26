@@ -11,9 +11,12 @@ helm install me-ostendorf-link oci://ghcr.io/ostendorf-cloud/charts/me.ostendorf
   --version <version> \
   --set ingressEnabled=true \
   --set ingressHost=me.example.com \
-  --set imprintUrl=https://example.com/imprint \
-  --set privacyUrl=https://example.com/privacy
+  --set imprintUrl=https://me.example.com/imprint \
+  --set privacyUrl=https://me.example.com/privacy \
+  --values operator.yaml
 ```
+
+The site has its own imprint and privacy page. `operator.yaml` holds the block `operator` with the person they name, and the values `privacy*` choose the blocks of the privacy page. Without `name`, `street`, `postalCode`, `city` and `email` the pages show only their title and one sentence. The legal texts describe the sites of their author: if you run a site of your own, leave `operator` empty and set the two addresses to pages of your own.
 
 ## Values
 
@@ -31,7 +34,7 @@ helm install me-ostendorf-link oci://ghcr.io/ostendorf-cloud/charts/me.ostendorf
 | imagePullSecrets | list | `[]` | Secrets for pulling the image, as a list of `{name: secret}`. |
 | imageRepository | string | `"ghcr.io/ostendorf-cloud/me.ostendorf.link"` | Image repository. |
 | imageTag | string | `""` | Image tag. Empty means the `appVersion` of the chart. |
-| imprintUrl | string | `""` | Address of the imprint, hosted by you. The footer links it. Empty means no link. |
+| imprintUrl | string | `""` | Address of the imprint that the footer links. The site has the page itself, for example `https://me.example.com/imprint`, or name a page of your own. Empty means no link. |
 | ingressAnnotations | object | `{}` | Annotations of the Ingress. |
 | ingressClassName | string | `""` | Ingress class name. Empty means the default class of the cluster. |
 | ingressEnabled | bool | `false` | Create an Ingress. It needs `ingressHost`. |
@@ -43,10 +46,26 @@ helm install me-ostendorf-link oci://ghcr.io/ostendorf-cloud/charts/me.ostendorf
 | networkPolicyEnabled | bool | `false` | Create a NetworkPolicy. It restricts ingress only, the server makes no outbound call. |
 | networkPolicyIngressFrom | list | `[]` | `from` entries for the site port. Empty allows every source. |
 | nodeSelector | object | `{}` | Node selector. |
+| operator.city | string | `""` | City. Needed for the legal pages. |
+| operator.contentResponsible | string | `""` | Person responsible for the content in the sense of Section 18(2) MStV, when it is not the operator. |
+| operator.country | string | `""` | Country. The German text shows none. |
+| operator.dataProtection | string | `""` | Contact for questions about data protection. |
+| operator.email | string | `""` | Email address. Needed for the legal pages. |
+| operator.name | string | `""` | Name of the operator. Needed for the legal pages. |
+| operator.phone | string | `""` | Phone number. |
+| operator.postalCode | string | `""` | Postal code. Needed for the legal pages. |
+| operator.register | string | `""` | Register entry. |
+| operator.representative | string | `""` | Representative. |
+| operator.street | string | `""` | Street and number. Needed for the legal pages. |
+| operator.vatId | string | `""` | VAT identification number. |
 | podAnnotations | object | `{}` | Annotations of the pod. |
 | podLabels | object | `{}` | Labels of the pod. |
 | podSecurityContext | object | `{}` | Security context of the pod. It applies only when `hardeningEnabled` is `false`. |
-| privacyUrl | string | `""` | Address of the privacy policy, hosted by you. Empty means no link. |
+| privacyCloudflare | bool | `false` | Privacy page: Cloudflare proxies the requests and connects to your server with TLS. |
+| privacyHetznerHosting | bool | `false` | Privacy page: the site runs on a server you rent from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`: set one of the two. |
+| privacyHetznerMail | bool | `false` | Privacy page: your mail server runs on a server you rent from Hetzner Online GmbH. |
+| privacySelfHosting | bool | `false` | Privacy page: the site runs on your own hardware in Germany. The texts of the privacy page describe the sites of their author: read them before you turn a block on. |
+| privacyUrl | string | `""` | Address of the privacy policy that the footer links, for example `https://me.example.com/privacy`, or a page of your own. Empty means no link. |
 | publicUrl | string | `""` | Public address of the site, without a trailing slash, for example `https://me.example.com`. Canonical links, the sitemap and `robots.txt` carry it. Empty builds it from `ingressHost` and `ingressTlsSecret`, and without a host the image keeps its default. |
 | replicaCount | int | `1` | Number of pods. |
 | repositoryUrl | string | `"https://github.com/ostendorf-cloud/me.ostendorf.link"` | Address of the source repository. Empty removes the link. |

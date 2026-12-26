@@ -64,13 +64,23 @@
     "copyright": "© Simon Ostendorf",
     "github": "Quellcode",
     "imprint": "Impressum",
-    "privacy": "Datenschutz",
-    "newTab": "(öffnet in einem neuen Tab)"
+    "privacy": "Datenschutz"
   },
   "root": {
     "title": "Weiterleitung",
     "text": "Sie werden weitergeleitet.",
     "link": "Zur Seite {name}"
+  },
+  "imprint": {
+    "title": "Impressum",
+    "description": "Das Impressum von Simon Ostendorf."
+  },
+  "privacy": {
+    "title": "Datenschutzerklärung",
+    "description": "Die Datenschutzerklärung von Simon Ostendorf."
+  },
+  "legal": {
+    "missing": "Für diese Installation sind keine Angaben zum Betreiber hinterlegt."
   },
   "error": {
     "title": "Seite nicht gefunden",

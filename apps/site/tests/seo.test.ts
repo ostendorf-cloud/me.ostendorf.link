@@ -8,7 +8,7 @@ const settings = readSettings({ SITE_URL: 'https://me.example.com' })
 const input = {
   settings,
   locale: 'en-US',
-  profile: 'dev' as const,
+  page: 'dev' as const,
   title: 'Simon Ostendorf · Development',
   description: 'Links of the developer.',
   imageAlt: 'Shell prompt and name.',
@@ -59,12 +59,28 @@ describe('buildHead', () => {
   })
 })
 
+describe('the head of a legal page', () => {
+  const head = buildHead({ ...input, page: 'privacy' })
+
+  it('names the page itself and can be indexed', () => {
+    expect(head.link).toContainEqual({ rel: 'canonical', href: 'https://me.example.com/en-US/privacy/' })
+    expect(head.meta.some((tag) => 'name' in tag && tag.name === 'robots')).toBe(false)
+  })
+
+  it('shows the picture of the start profile and names no person', () => {
+    expect(head.meta).toContainEqual({ property: 'og:image', content: 'https://me.example.com/og/vtech-en-US.png' })
+    const data = JSON.parse(structuredData({ ...input, page: 'privacy' }))['@graph'][0]
+    expect(data['@type']).toBe('WebPage')
+    expect(data).not.toHaveProperty('mainEntity')
+  })
+})
+
 describe('robots.txt and sitemap', () => {
   it('names the sitemap and allows everything', () => {
     expect(robotsTxt(settings)).toBe('User-agent: *\nAllow: /\n\nSitemap: https://me.example.com/sitemap.xml\n')
   })
 
-  it('lists both profiles in both languages with their alternates', () => {
+  it('lists the profiles and the legal pages in both languages with their alternates', () => {
     const xml = sitemapXml(settings)
     const pages = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
     expect(pages).toEqual([
@@ -72,12 +88,16 @@ describe('robots.txt and sitemap', () => {
       'https://me.example.com/en-US/vtech/',
       'https://me.example.com/de-DE/dev/',
       'https://me.example.com/en-US/dev/',
+      'https://me.example.com/de-DE/imprint/',
+      'https://me.example.com/en-US/imprint/',
+      'https://me.example.com/de-DE/privacy/',
+      'https://me.example.com/en-US/privacy/',
     ])
-    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(4)
+    expect(xml.match(/hreflang="x-default"/g)).toHaveLength(8)
   })
 
   it('lists no root page and no redirect page', () => {
     const pages = [...sitemapXml(settings).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
-    expect(pages.filter((page) => !/\/(vtech|dev)\/$/.test(page ?? ''))).toEqual([])
+    expect(pages.filter((page) => !/\/(vtech|dev|imprint|privacy)\/$/.test(page ?? ''))).toEqual([])
   })
 })

@@ -11,8 +11,11 @@ helm install me-ostendorf-link oci://ghcr.io/ostendorf-cloud/charts/me.ostendorf
   --version <version> \
   --set ingressEnabled=true \
   --set ingressHost=me.example.com \
-  --set imprintUrl=https://example.com/imprint \
-  --set privacyUrl=https://example.com/privacy
+  --set imprintUrl=https://me.example.com/imprint \
+  --set privacyUrl=https://me.example.com/privacy \
+  --values operator.yaml
 ```
+
+The site has its own imprint and privacy page. `operator.yaml` holds the block `operator` with the person they name, and the values `privacy*` choose the blocks of the privacy page. Without `name`, `street`, `postalCode`, `city` and `email` the pages show only their title and one sentence. The legal texts describe the sites of their author: if you run a site of your own, leave `operator` empty and set the two addresses to pages of your own.
 
 {{ template "chart.valuesSection" . }}

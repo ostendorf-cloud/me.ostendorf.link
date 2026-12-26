@@ -35,6 +35,12 @@ EXPECTED = {
         "en-US/vtech/index.html",
         "de-DE/dev/index.html",
         "en-US/dev/index.html",
+        "imprint/index.html",
+        "privacy/index.html",
+        "de-DE/imprint/index.html",
+        "en-US/imprint/index.html",
+        "de-DE/privacy/index.html",
+        "en-US/privacy/index.html",
     ),
 }
 
