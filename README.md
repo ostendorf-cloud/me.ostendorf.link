@@ -51,7 +51,7 @@ The image holds the built site and runs as `static-server`. Set these variables 
 | `STATIC_SERVER_VAR_OPERATOR_NAME`, `_STREET`, `_POSTAL_CODE`, `_CITY`, `_EMAIL` | The operator that the imprint and the privacy page name. Both pages show their text only when all five are set. |
 | `STATIC_SERVER_VAR_OPERATOR_COUNTRY`, `_PHONE`, `_REPRESENTATIVE`, `_REGISTER`, `_VAT_ID`, `_CONTENT_RESPONSIBLE`, `_DATA_PROTECTION` | Optional. Each one adds its line. |
 | `STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING` | Privacy page: hosting on own hardware in Germany. |
-| `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | Privacy page: hosting on a server rented from Hetzner. Set one of the two hosting variables. |
+| `STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING` | Privacy page: hosting on a rented server in the European Union. Set one of the two hosting variables. |
 | `STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE` | Privacy page: delivery through the proxy of Cloudflare. |
 | `STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL` | Privacy page: a mail server rented from Hetzner. |
 
