@@ -48,6 +48,9 @@ COPY build/site/static-server.yaml /static-server.yaml
 # STATIC_SERVER_VAR_PRIVACY_URL for the legal links. A link whose variable is empty is removed from
 # the page. The source link has the public repository as its default: set
 # STATIC_SERVER_VAR_REPOSITORY_URL to an empty value to remove it.
+# The legal pages of the site take the operator (STATIC_SERVER_VAR_OPERATOR_*) and the blocks of the
+# privacy page (STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING, _HETZNER_HOSTING, _CLOUDFLARE and
+# _HETZNER_MAIL). None of them has a default here: the deployment sets them.
 ENV STATIC_SERVER_VAR_REPOSITORY_URL=https://github.com/ostendorf-cloud/me.ostendorf.link
 
 # Fail the build when the manifest or a file is wrong, or when the site ships a source map.

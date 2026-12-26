@@ -15,6 +15,7 @@ consists of:
   apps/site/public/og/
   apps/site/app/components/VtechMark.vue
   apps/site/app/components/DevMark.vue
+  apps/site/app/components/privacy/
   .github/assets/wordmark.svg
   .github/assets/wordmark-dark.svg
 

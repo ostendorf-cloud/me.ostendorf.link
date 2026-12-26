@@ -28,10 +28,50 @@ testImage:
 
 # -- Public address of the site, without a trailing slash, for example `https://me.example.com`. Canonical links, the sitemap and `robots.txt` carry it. Empty builds it from `ingressHost` and `ingressTlsSecret`, and without a host the image keeps its default.
 publicUrl: ""
-# -- Address of the imprint, hosted by you. The footer links it. Empty means no link.
+# -- Address of the imprint that the footer links. The site has the page itself, for example `https://me.example.com/imprint`, or name a page of your own. Empty means no link.
 imprintUrl: ""
-# -- Address of the privacy policy, hosted by you. Empty means no link.
+# -- Address of the privacy policy that the footer links, for example `https://me.example.com/privacy`, or a page of your own. Empty means no link.
 privacyUrl: ""
+# -- Privacy page: the site runs on your own hardware in Germany. The texts of the privacy page describe the sites of their author: read them before you turn a block on.
+privacySelfHosting: false
+# -- Privacy page: the site runs on a server you rent from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`: set one of the two.
+privacyHetznerHosting: false
+# -- Privacy page: Cloudflare proxies the requests and connects to your server with TLS.
+privacyCloudflare: false
+# -- Privacy page: your mail server runs on a server you rent from Hetzner Online GmbH.
+privacyHetznerMail: false
+
+# The operator of the site: the person the imprint names and the controller of the privacy policy.
+# Every value is optional for the chart. `name`, `street`, `postalCode`, `city` and `email` are needed
+# for the legal pages to show their text: without them a page shows its title and one sentence.
+# Each value is plain ASCII text of at most 200 characters: letters, digits, space and
+# `- _ . , : @ / + ( ) ! ? # ~ *`, so write `ae`, `oe`, `ue` and `ss` for umlauts and `und` for `&`.
+# This is a rule of static-server, which writes the values into the pages.
+operator:
+  # -- Name of the operator. Needed for the legal pages.
+  name: ""
+  # -- Street and number. Needed for the legal pages.
+  street: ""
+  # -- Postal code. Needed for the legal pages.
+  postalCode: ""
+  # -- City. Needed for the legal pages.
+  city: ""
+  # -- Email address. Needed for the legal pages.
+  email: ""
+  # -- Country. The German text shows none.
+  country: ""
+  # -- Phone number.
+  phone: ""
+  # -- Representative.
+  representative: ""
+  # -- Register entry.
+  register: ""
+  # -- VAT identification number.
+  vatId: ""
+  # -- Person responsible for the content in the sense of Section 18(2) MStV, when it is not the operator.
+  contentResponsible: ""
+  # -- Contact for questions about data protection.
+  dataProtection: ""
 # -- Address of the source repository. Empty removes the link.
 repositoryUrl: "https://github.com/ostendorf-cloud/me.ostendorf.link"
 # -- A proxy ends TLS in front of the server. The server then sends `Strict-Transport-Security`.

@@ -64,13 +64,23 @@
     "copyright": "© Simon Ostendorf",
     "github": "Source code",
     "imprint": "Imprint",
-    "privacy": "Privacy",
-    "newTab": "(opens in a new tab)"
+    "privacy": "Privacy"
   },
   "root": {
     "title": "Redirect",
     "text": "You are being redirected.",
     "link": "To the page {name}"
+  },
+  "imprint": {
+    "title": "Imprint",
+    "description": "The imprint of Simon Ostendorf."
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "description": "The privacy policy of Simon Ostendorf."
+  },
+  "legal": {
+    "missing": "No details of the operator are set for this installation."
   },
   "error": {
     "title": "Page not found",

@@ -4,7 +4,7 @@
 // used, every key the code names exists and no template holds fixed text. The rules are those of
 // the web app: this file reads the files of the site page and runs them.
 import { readdir, readFile } from 'node:fs/promises'
-import { join, relative } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   compareLocales,
@@ -61,7 +61,10 @@ codeFiles.forEach((file, index) => {
   const text = sources[index] ?? ''
   const name = relative(root, file)
   findings.push(...findUndefinedKeys(name, text, defined))
-  if (file.endsWith('.vue')) findings.push(...findFixedText(name, text))
+  // The legal text is German and English prose in one component, so a change to one language is
+  // seen next to the other. Message keys would tear the sentences apart.
+  if (file.endsWith('.vue') && !name.includes(`components${sep}privacy${sep}`))
+    findings.push(...findFixedText(name, text))
 })
 
 const titles: Record<FindingKind, string> = {

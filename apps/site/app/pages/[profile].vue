@@ -16,7 +16,7 @@ useHead(() =>
   buildHead({
     settings,
     locale: locale.value,
-    profile: profile.value,
+    page: profile.value,
     title: t(`meta.title.${profile.value}`),
     description: t(`meta.description.${profile.value}`),
     imageAlt: t(`meta.imageAlt.${profile.value}`),

@@ -6,7 +6,8 @@ with a read-only file system, all capabilities dropped and no network, does not 
 its health check, or does not stop with exit code 0 on SIGTERM. A second run publishes
 the port on the loopback address and reads real answers: the start profile page, the contact
 card, the values that the environment of the container sets, the security headers and
-`/healthz`. A third run has no legal addresses: the footer links are gone.
+`/healthz`. A third run has no legal addresses and no operator: the footer links are
+gone and the imprint names nobody.
 
 The image starts from the base image that its Containerfile pins. The check builds from the
 root of the repository.
@@ -34,10 +35,18 @@ CONTACT_CARD = "/contact.vcf"
 PUBLIC_URL = "https://example.com"
 IMPRINT = "https://legal.example.com/imprint"
 PRIVACY_PAGE = "https://legal.example.com/privacy"
+LEGAL_PAGE = "/de-DE/imprint/"
+# Made up: the operator of a real deployment is in no repository.
+OPERATOR_NAME = "Erika Beispiel"
 EXAMPLE_ENV: Mapping[str, str] = {
     "STATIC_SERVER_PUBLIC_URL": PUBLIC_URL,
     "STATIC_SERVER_VAR_IMPRINT_URL": IMPRINT,
     "STATIC_SERVER_VAR_PRIVACY_URL": PRIVACY_PAGE,
+    "STATIC_SERVER_VAR_OPERATOR_NAME": OPERATOR_NAME,
+    "STATIC_SERVER_VAR_OPERATOR_STREET": "Beispielweg 1",
+    "STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE": "12345",
+    "STATIC_SERVER_VAR_OPERATOR_CITY": "Beispielstadt",
+    "STATIC_SERVER_VAR_OPERATOR_EMAIL": "erika@example.com",
 }
 REQUIRED_LABELS = (
     "org.opencontainers.image.title",
@@ -211,6 +220,18 @@ def footer_links(body: str) -> list[str]:
     return re.findall(r'<a[^>]*href="(https://legal\.example\.com/[^"]*)"', body)
 
 
+def legal_findings(body: str, complete: bool) -> list[str]:
+    """Findings in a legal page, of a container with the operator or without it."""
+    findings = []
+    if complete and OPERATOR_NAME not in body:
+        findings.append(f"{LEGAL_PAGE} does not name the operator")
+    if not complete and OPERATOR_NAME in body:
+        findings.append(f"{LEGAL_PAGE} names an operator that nothing set")
+    if "__ss_" in body:
+        findings.append(f"{LEGAL_PAGE} still has a placeholder")
+    return findings
+
+
 def check_published(engine: str, container: str) -> list[str]:
     """Reads real answers from an image that publishes its port."""
     base = f"http://{published_address(engine, container)}"
@@ -227,6 +248,10 @@ def check_published(engine: str, container: str) -> list[str]:
         if want not in footer_links(body):
             findings.append(f"the footer has no link to {want}")
     findings += asset_findings(body, base)
+    status, _, legal = fetch(base + LEGAL_PAGE)
+    if status != 200:
+        findings.append(f"{LEGAL_PAGE} answers {status}")
+    findings += legal_findings(legal, True)
     status, _, card = fetch(base + CONTACT_CARD)
     if status != 200:
         findings.append(f"{CONTACT_CARD} answers {status}")
@@ -249,10 +274,12 @@ def check_without_addresses(engine: str, image: str) -> list[str]:
     try:
         run(hardened_run_command(engine, container, image, env, True))
         wait_healthy(engine, container)
-        body = fetch(f"http://{published_address(engine, container)}{PAGE}")[2]
+        base = f"http://{published_address(engine, container)}"
+        body = fetch(base + PAGE)[2]
+        findings = legal_findings(fetch(base + LEGAL_PAGE)[2], False)
         if footer_links(body) or "__ss_" in body:
-            return ["the footer keeps a legal link without an address"]
-        return []
+            findings.append("the footer keeps a legal link without an address")
+        return findings
     finally:
         run([engine, "rm", "--force", container], check=False)
 

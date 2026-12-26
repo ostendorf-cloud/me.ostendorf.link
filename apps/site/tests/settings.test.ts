@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest'
-import { isProfile, legalLinks, normalizeUrl, pageUrl, readSettings, variables } from '../shared/settings'
+import { isProfile, normalizeUrl, pageUrl, readSettings, variables } from '../shared/settings'
 
 describe('readSettings', () => {
   it('has the public repository as the default and no legal address', () => {
@@ -43,31 +43,6 @@ describe('normalizeUrl', () => {
   })
 })
 
-describe('legalLinks', () => {
-  const base = readSettings({})
-
-  it('lists no link without addresses', () => {
-    expect(legalLinks(base)).toEqual([])
-  })
-
-  it('lists the imprint and the privacy policy in this order when both are set', () => {
-    const settings = { ...base, imprintUrl: 'https://legal.example.com/imprint', privacyUrl: 'https://legal.example.com/privacy' }
-    expect(legalLinks(settings)).toEqual([
-      { kind: 'imprint', href: 'https://legal.example.com/imprint' },
-      { kind: 'privacy', href: 'https://legal.example.com/privacy' },
-    ])
-  })
-
-  it('removes the link whose setting is empty', () => {
-    expect(legalLinks({ ...base, privacyUrl: 'https://legal.example.com/privacy' })).toEqual([
-      { kind: 'privacy', href: 'https://legal.example.com/privacy' },
-    ])
-    expect(legalLinks({ ...base, imprintUrl: 'https://legal.example.com/imprint' })).toEqual([
-      { kind: 'imprint', href: 'https://legal.example.com/imprint' },
-    ])
-  })
-})
-
 describe('profiles and addresses', () => {
   it('knows the two profiles only', () => {
     expect(isProfile('vtech')).toBe(true)
@@ -78,5 +53,6 @@ describe('profiles and addresses', () => {
 
   it('builds the address of a profile page in a locale', () => {
     expect(pageUrl(readSettings({}), 'en-US', 'dev')).toBe('https://example.com/en-US/dev/')
+    expect(pageUrl(readSettings({}), 'de-DE', 'privacy')).toBe('https://example.com/de-DE/privacy/')
   })
 })

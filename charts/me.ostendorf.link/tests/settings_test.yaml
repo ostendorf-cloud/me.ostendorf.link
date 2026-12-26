@@ -128,3 +128,238 @@ tests:
       - equal:
           path: spec.template.spec.containers[0].ports[0].containerPort
           value: 3000
+
+  - it: sets every privacy setting and every operator value to empty by default
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_NAME
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_STREET
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_CITY
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_EMAIL
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_COUNTRY
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_PHONE
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_REPRESENTATIVE
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_REGISTER
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_VAT_ID
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION
+            value: ""
+
+  - it: passes each operator value in its variable and turns each privacy block on
+    set:
+      privacySelfHosting: true
+      privacyHetznerHosting: true
+      privacyCloudflare: true
+      privacyHetznerMail: true
+      operator:
+        name: value of name
+        street: value of street
+        postalCode: value of postalCode
+        city: value of city
+        email: value of email
+        country: value of country
+        phone: value of phone
+        representative: value of representative
+        register: value of register
+        vatId: value of vatId
+        contentResponsible: value of contentResponsible
+        dataProtection: value of dataProtection
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING
+            value: "true"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING
+            value: "true"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE
+            value: "true"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL
+            value: "true"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_NAME
+            value: value of name
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_STREET
+            value: value of street
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_POSTAL_CODE
+            value: value of postalCode
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_CITY
+            value: value of city
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_EMAIL
+            value: value of email
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_COUNTRY
+            value: value of country
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_PHONE
+            value: value of phone
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_REPRESENTATIVE
+            value: value of representative
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_REGISTER
+            value: value of register
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_VAT_ID
+            value: value of vatId
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_CONTENT_RESPONSIBLE
+            value: value of contentResponsible
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_OPERATOR_DATA_PROTECTION
+            value: value of dataProtection
+
+  - it: gives a privacy block that is false an empty variable
+    set:
+      privacySelfHosting: false
+      privacyHetznerHosting: false
+      privacyCloudflare: false
+      privacyHetznerMail: false
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE
+            value: ""
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL
+            value: ""
+
+  - it: refuses an umlaut in an operator value
+    set:
+      operator:
+        street: Beispielstraße 1
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses STATIC_SERVER_VAR_OPERATOR_NAME in extraEnv
+    set:
+      extraEnv:
+        - name: STATIC_SERVER_VAR_OPERATOR_NAME
+          value: x
+    asserts:
+      - failedTemplate: {}
+
+  - it: refuses STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE in extraEnv
+    set:
+      extraEnv:
+        - name: STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE
+          value: x
+    asserts:
+      - failedTemplate: {}

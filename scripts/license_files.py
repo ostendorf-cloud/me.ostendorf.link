@@ -30,6 +30,8 @@ EXEMPT_PATHS: tuple[str, ...] = (
     "apps/site/app/components/VtechMark.vue",
     # A logo drawn in code: content, see NOTICE.
     "apps/site/app/components/DevMark.vue",
+    # The legal text that only this site has: content, see NOTICE.
+    "apps/site/app/components/privacy",
 )
 
 HEAD_LINES = 5

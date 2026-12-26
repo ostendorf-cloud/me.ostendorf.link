@@ -15,12 +15,17 @@ export const profiles = ['vtech', 'dev'] as const
 export type Profile = (typeof profiles)[number]
 export const defaultProfile: Profile = 'vtech'
 
+export const legalPages = ['imprint', 'privacy'] as const
+export type LegalPageName = (typeof legalPages)[number]
+/** A page that every language has: a profile or a legal page. */
+export type PageName = Profile | LegalPageName
+
 export interface Settings {
   /** The public address of this site. Canonical links, alternate links and the sitemap carry it. */
   siteUrl: string
   /** The source repository. Empty means no link. */
   repositoryUrl: string
-  /** The imprint and the privacy policy, hosted by the operator. Empty means no link. */
+  /** The addresses of the imprint and the privacy policy that the footer links. Empty means no link. */
   imprintUrl: string
   privacyUrl: string
 }
@@ -75,19 +80,9 @@ export function isProfile(value: unknown): value is Profile {
 }
 
 /**
- * The address of a profile page of this site in one locale. It ends with a slash: static-server
+ * The address of a page of this site in one locale. It ends with a slash: static-server
  * answers a directory without the slash with a redirect, so the address with the slash is the page.
  */
-export function pageUrl(settings: Settings, locale: string, profile: Profile): string {
-  return `${settings.siteUrl}/${locale}/${profile}/`
-}
-
-export type LegalKind = 'imprint' | 'privacy'
-
-/** The legal links of the footer, in order. A link with an empty setting is left out. */
-export function legalLinks(settings: Settings): { kind: LegalKind; href: string }[] {
-  return [
-    { kind: 'imprint' as const, href: settings.imprintUrl },
-    { kind: 'privacy' as const, href: settings.privacyUrl },
-  ].filter((item) => item.href !== '')
+export function pageUrl(settings: Settings, locale: string, page: PageName): string {
+  return `${settings.siteUrl}/${locale}/${page}/`
 }

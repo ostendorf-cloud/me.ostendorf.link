@@ -159,6 +159,21 @@ class Assets(unittest.TestCase):
         self.assertEqual(len(findings), 2)
 
 
+class LegalPages(unittest.TestCase):
+    def test_the_operator_shows_with_its_values_only(self) -> None:
+        body = f"<p>{image_check.OPERATOR_NAME}</p>"
+        self.assertEqual(image_check.legal_findings(body, True), [])
+        self.assertEqual(len(image_check.legal_findings(body, False)), 1)
+        self.assertEqual(len(image_check.legal_findings("<h1>Impressum</h1>", True)), 1)
+
+    def test_a_placeholder_is_found(self) -> None:
+        body = "https://__ss_operator_city__.invalid"
+        self.assertEqual(len(image_check.legal_findings(body, False)), 1)
+
+    def test_the_example_settings_name_the_made_up_operator(self) -> None:
+        self.assertIn(image_check.OPERATOR_NAME, image_check.EXAMPLE_ENV.values())
+
+
 class FooterLinks(unittest.TestCase):
     def test_the_legal_links_of_a_page_are_read(self) -> None:
         body = '<a href="https://legal.example.com/imprint">i</a><a href="https://x.test/">x</a>'

@@ -19,7 +19,7 @@ class Layouts(unittest.TestCase):
     def test_every_layout_asks_for_the_page_and_the_robots_file(self) -> None:
         for _, expectations in chart_install.LAYOUTS.values():
             paths = {e.path for e in expectations}
-            self.assertEqual(paths, {"/de-DE/vtech/", "/robots.txt"})
+            self.assertEqual(paths, {"/de-DE/vtech/", "/de-DE/imprint/", "/robots.txt"})
 
 
 class NegativeCase(unittest.TestCase):
