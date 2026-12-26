@@ -62,7 +62,7 @@ The site has its own imprint and privacy page. `operator.yaml` holds the block `
 | podLabels | object | `{}` | Labels of the pod. |
 | podSecurityContext | object | `{}` | Security context of the pod. It applies only when `hardeningEnabled` is `false`. |
 | privacyCloudflare | bool | `false` | Privacy page: Cloudflare proxies the requests and connects to your server with TLS. |
-| privacyHetznerHosting | bool | `false` | Privacy page: the site runs on a server you rent from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`: set one of the two. |
+| privacyHetznerHosting | bool | `false` | Privacy page: the site runs on a rented server in the European Union. It wins over `privacySelfHosting`: set one of the two. |
 | privacyHetznerMail | bool | `false` | Privacy page: your mail server runs on a server you rent from Hetzner Online GmbH. |
 | privacySelfHosting | bool | `false` | Privacy page: the site runs on your own hardware in Germany. The texts of the privacy page describe the sites of their author: read them before you turn a block on. |
 | privacyUrl | string | `""` | Address of the privacy policy that the footer links, for example `https://me.example.com/privacy`, or a page of your own. Empty means no link. |

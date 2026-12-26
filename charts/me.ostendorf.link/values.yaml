@@ -34,7 +34,7 @@ imprintUrl: ""
 privacyUrl: ""
 # -- Privacy page: the site runs on your own hardware in Germany. The texts of the privacy page describe the sites of their author: read them before you turn a block on.
 privacySelfHosting: false
-# -- Privacy page: the site runs on a server you rent from Hetzner Online GmbH in Germany or Finland. It wins over `privacySelfHosting`: set one of the two.
+# -- Privacy page: the site runs on a rented server in the European Union. It wins over `privacySelfHosting`: set one of the two.
 privacyHetznerHosting: false
 # -- Privacy page: Cloudflare proxies the requests and connects to your server with TLS.
 privacyCloudflare: false
