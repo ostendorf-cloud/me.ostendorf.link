@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.2.0](https://github.com/ostendorf-cloud/me.ostendorf.link/compare/v0.1.0...v0.2.0) (2026-12-26)
+
+### Features
+
+- **site:** take the shared site parts and add own legal pages ([#13](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/13))
+- **site:** use the compact header switches of ui 0.3.2 ([#12](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/12))
+- **site:** add link preview pictures to the profile pages ([#9](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/9))
+
+### Bug Fixes
+
+- stop when a signature check or a registry lookup is unclear ([#11](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/11))
+
 ## v0.1.0 (2026-12-21)
 
 ### Features
