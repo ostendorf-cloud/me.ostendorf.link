@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script setup lang="ts">
-// The header of the UI library with the parts of this site: the profile switch beside the name and
-// the repository as an icon link after the language and the color mode control.
+// Center the profile switch across the header. On narrow screens it sits below the name and controls.
 const { t, locale, locales, setLocale } = useI18n()
 const localePath = useLocalePath()
 const settings = useSiteSettings()
@@ -27,7 +26,7 @@ const languageLabel = computed(() =>
     :home-to="localePath('/vtech')"
     :home-label="t('nav.home')"
     :nav-label="t('profile.label')"
-    container-class="max-w-4xl"
+    container-class="site-header max-w-4xl"
     :locales="languages"
     :language-label="languageLabel"
     :theme-label="t('preferences.theme')"

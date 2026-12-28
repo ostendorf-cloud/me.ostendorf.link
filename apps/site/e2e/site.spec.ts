@@ -2,7 +2,7 @@
 
 import { readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // The contact data is the file of the repository: the page and the contact card read it.
 const contact = JSON.parse(readFileSync(new URL('../shared/contact.json', import.meta.url), 'utf8')) as {
@@ -351,28 +351,79 @@ test.describe('legal pages', () => {
 test('an unknown address answers 404 with the page of the site', async ({ page }) => {
   const response = await page.goto('/de-DE/no-such-profile')
   expect(response?.status()).toBe(404)
+  await checkHeader(page)
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
+
+async function visibleRect(locator: Locator) {
+  await expect(locator).toBeVisible()
+  return locator.evaluate((element) => {
+    const { left, right, top, bottom, width } = element.getBoundingClientRect()
+    return { left, right, top, bottom, width }
+  })
+}
+
+async function checkHeader(page: Page) {
+  const banner = page.getByRole('banner')
+  const home = banner.getByRole('link', { name: /^Simon Ostendorf,/ })
+  const language = banner.getByRole('button', { name: /^(Sprache|Language):/ })
+  const theme = banner.getByRole('button', { name: /^(Farbschema|Theme)$/ })
+  const repository = banner.getByRole('link', { name: /GitHub$/ })
+  const profiles = banner.getByRole('navigation', { name: /^Profile?$/ })
+  const event = profiles.getByRole('link', { name: /^(Veranstaltungstechnik|Event technology)$/ })
+  const development = profiles.getByRole('link', { name: /^(Entwicklung|Development)$/ })
+
+  await page.evaluate(() => document.fonts.ready)
+  await expect(event).toBeVisible()
+  await expect(development).toBeVisible()
+  const bar = await visibleRect(banner)
+  const toggle = await visibleRect(event.locator('..'))
+  const midpoint = (rect: typeof bar) => rect.left + rect.width / 2
+  expect(Math.abs(midpoint(toggle) - midpoint(bar))).toBeLessThanOrEqual(1)
+  expect(toggle.left).toBeGreaterThanOrEqual(bar.left)
+  expect(toggle.right).toBeLessThanOrEqual(bar.right)
+  expect(toggle.top).toBeGreaterThanOrEqual(bar.top)
+  expect(toggle.bottom).toBeLessThanOrEqual(bar.bottom)
+
+  const languageRect = await visibleRect(language)
+  const themeRect = await visibleRect(theme)
+  expect(themeRect.top).toBe(languageRect.top)
+  for (const rect of [await visibleRect(home), languageRect, themeRect, await visibleRect(repository)]) {
+    expect(rect.left).toBeGreaterThanOrEqual(bar.left)
+    expect(rect.right).toBeLessThanOrEqual(bar.right)
+    const separate =
+      rect.right <= toggle.left || rect.left >= toggle.right || rect.bottom <= toggle.top || rect.top >= toggle.bottom
+    expect(separate).toBe(true)
+  }
+}
 
 for (const path of [
   ...pages.map((entry) => `/${entry.locale}/${entry.profile}`),
   ...legalPages.map((entry) => entry.path),
 ]) {
-  test(`${path} does not scroll sideways at 360, 768 and 1280 pixels`, async ({ page }) => {
+  test(`${path} centers the profile switch without horizontal scrolling`, async ({ page }) => {
     await page.goto(path)
-    const banner = page.getByRole('banner')
-    const language = banner.getByRole('button', { name: /^(Sprache|Language):/ })
-    const theme = banner.getByRole('button', { name: /^(Farbschema|Theme)$/ })
-    for (const width of [360, 768, 1280]) {
-      await page.setViewportSize({ width, height: 800 })
-      const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-      expect(sideways, `${width} pixels`).toBeLessThanOrEqual(0)
-      await expect(language).toBeVisible()
-      await expect(theme).toBeVisible()
-      expect((await theme.boundingBox())?.y, `${width} pixels`).toBe((await language.boundingBox())?.y)
+    for (const width of [360, 479, 480, 481, 751, 752, 753, 768, 1280]) {
+      await test.step(`${width} pixels`, async () => {
+        await page.setViewportSize({ width, height: 800 })
+        await checkHeader(page)
+        const sideways = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+        expect(sideways).toBeLessThanOrEqual(0)
+      })
     }
   })
 }
+
+test('the header fits a phone with text at 200%', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('/de-DE/vtech')
+  await page.addStyleTag({ content: 'html { font-size: 200% }' })
+  await page.getByRole('banner').evaluate(async (banner) => {
+    const transitions = banner.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSTransition)
+    await Promise.all(transitions.map((animation) => animation.finished))
+  })
+  await checkHeader(page)
+})
 
 test.describe('reduced motion', () => {
   const animated = ['.vt-beam', '.vt-logo-bar', '.pf-hero']
