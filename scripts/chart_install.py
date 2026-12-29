@@ -34,7 +34,7 @@ CLUSTER = "me-ostendorf-link-ci"
 NAMESPACE = "me-ostendorf-link"
 RELEASE = "site"
 SITE = "localhost/me-ostendorf-link:local"
-K3S_IMAGE = "docker.io/rancher/k3s:v1.37.3-k3s1@sha256:80bfd663457d6bab8f12c97a6023bd681ceca2a3e9de8279e995665a33a2b956"  # noqa: E501
+K3S_IMAGE = "docker.io/rancher/k3s:v1.37.4-k3s1@sha256:df13d70f3ae9f8b4fc60516ef6c78d6f7da7367e41016611ed9a7f2e9b804f9a"  # noqa: E501
 # The namespace of the allowed client, and the namespace of a pod that the policy must refuse.
 CLIENT_NAMESPACE = "me-ostendorf-link-client"
 OTHER_NAMESPACE = "me-ostendorf-link-other"
