@@ -198,6 +198,14 @@ body:has(.vt-root) {
   filter: drop-shadow(0 0 22px var(--vt-logo-shadow));
 }
 
+.vt-logo-start {
+  stop-color: var(--vt-deco-cyan);
+}
+
+.vt-logo-end {
+  stop-color: var(--vt-deco-purple);
+}
+
 /* The bars pump gently like an equalizer, each at its own tempo. */
 .vt-logo-bar {
   transform-box: fill-box;
