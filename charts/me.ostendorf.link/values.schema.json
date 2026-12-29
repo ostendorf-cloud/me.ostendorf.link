@@ -34,6 +34,9 @@
         "Never"
       ]
     },
+    "metricsEnabled": {
+      "type": "boolean"
+    },
     "serviceType": {
       "enum": [
         "ClusterIP",
@@ -199,6 +202,9 @@
       "type": "boolean"
     },
     "networkPolicyIngressFrom": {
+      "type": "array"
+    },
+    "networkPolicyMetricsFrom": {
       "type": "array"
     },
     "hardeningEnabled": {

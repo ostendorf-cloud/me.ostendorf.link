@@ -31,4 +31,11 @@ spec:
               app.kubernetes.io/name: {{ include "me-ostendorf-link.name" . }}
               app.kubernetes.io/instance: {{ .Release.Name }}
               me-ostendorf-link-role: test
+    {{- if and .Values.metricsEnabled .Values.networkPolicyMetricsFrom }}
+    - ports:
+        - port: metrics
+          protocol: TCP
+      from:
+        {{- toYaml .Values.networkPolicyMetricsFrom | nindent 8 }}
+    {{- end }}
 {{- end }}

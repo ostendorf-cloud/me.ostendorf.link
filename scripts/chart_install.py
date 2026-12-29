@@ -35,7 +35,6 @@ NAMESPACE = "me-ostendorf-link"
 RELEASE = "site"
 SITE = "localhost/me-ostendorf-link:local"
 K3S_IMAGE = "docker.io/rancher/k3s:v1.37.4-k3s1@sha256:df13d70f3ae9f8b4fc60516ef6c78d6f7da7367e41016611ed9a7f2e9b804f9a"  # noqa: E501
-# The namespace of the allowed client, and the namespace of a pod that the policy must refuse.
 CLIENT_NAMESPACE = "me-ostendorf-link-client"
 OTHER_NAMESPACE = "me-ostendorf-link-other"
 
@@ -71,7 +70,12 @@ def build_commands(engine: str) -> list[list[str]]:
     return [[engine, "build", "-f", "build/site/Containerfile", "-t", SITE, "."]]
 
 
-def install_command(values_file: str) -> list[str]:
+def namespace_peers(namespace: str) -> str:
+    labels = {"kubernetes.io/metadata.name": namespace}
+    return json.dumps([{"namespaceSelector": {"matchLabels": labels}}], separators=(",", ":"))
+
+
+def install_command(values_file: str, *, metrics: bool = False) -> list[str]:
     """The helm install of one layout, with the local images and no pull."""
     command = [
         "helm", "upgrade", "--install", RELEASE, str(CHART), "--namespace", NAMESPACE,
@@ -82,13 +86,15 @@ def install_command(values_file: str) -> list[str]:
     # The cluster has no Gateway API CRDs. The HTTPRoutes are checked by the unit tests and by
     # kubeconform with the schemas of the CRDs.
     command += ["--set", "httpRouteEnabled=false"]
-    # The policy is on in every layout, and only the client namespace may reach the Services.
-    labels = {"kubernetes.io/metadata.name": CLIENT_NAMESPACE}
-    source = {"namespaceSelector": {"matchLabels": labels}}
     command += [
         "--set", "networkPolicyEnabled=true",
-        "--set-json", f"networkPolicyIngressFrom={json.dumps([source], separators=(',', ':'))}",
+        "--set-json", f"networkPolicyIngressFrom={namespace_peers(CLIENT_NAMESPACE)}",
     ]  # fmt: skip
+    if metrics:
+        command += [
+            "--set", "metricsEnabled=true",
+            "--set-json", f"networkPolicyMetricsFrom={namespace_peers(OTHER_NAMESPACE)}",
+        ]  # fmt: skip
     repository, _, tag = SITE.rpartition(":")
     command += [
         "--set", f"imageRepository={repository}",
@@ -265,37 +271,40 @@ def service_url(path: str) -> str:
     return f"http://{service_name()}.{NAMESPACE}.svc:3000{path}"
 
 
-def fetch(namespace: str, path: str) -> str:
+def fetch(namespace: str, url: str) -> str:
     """The body of an answer to a request from the client pod of a namespace. Unlike a
     port-forward, which goes through the kubelet, a request from a pod meets the NetworkPolicy."""
     return run([
         "kubectl", "--namespace", namespace, "exec", "client", "--", "curl", "--silent",
         "--show-error", "--fail", "--max-time", "5", "--retry", "10", "--retry-delay", "2",
-        "--retry-all-errors", service_url(path),
+        "--retry-all-errors", url,
     ])  # fmt: skip
 
 
-def check_policy(name: str) -> list[str]:
+def check_policy(name: str, namespace: str, url: str) -> list[str]:
     """A pod of another namespace must not reach the Service."""
     try:
         run([
-            "kubectl", "--namespace", OTHER_NAMESPACE, "exec", "client", "--", "curl",
-            "--silent", "--max-time", "5", service_url("/healthz"),
+            "kubectl", "--namespace", namespace, "exec", "client", "--", "curl",
+            "--silent", "--verbose", "--output", "/dev/null", "--max-time", "5", url,
         ])  # fmt: skip
     except RuntimeError as error:
-        # curl exits with 7 when the connection is refused and with 28 on a timeout, which
-        # is how a policy drops packets. Any other failure is a broken test, not a refusal.
-        if not re.search(r"exit code (7|28)\b", str(error)):
+        message = str(error)
+        if re.search(r"exit code 28\b", message):
+            reason = "timed out"
+        elif re.search(r"exit code 7\b", message) and "Connection refused" in message:
+            reason = "was refused"
+        else:
             raise
-        print(f"{name} policy: {OTHER_NAMESPACE} is refused, as it must")
+        print(f"{name} policy: {namespace} {reason} reaching {url}")
         return []
-    return [f"{name} policy: a pod of {OTHER_NAMESPACE} reached the site"]
+    return [f"{name} policy: a pod of {namespace} reached {url}"]
 
 
-def install(values: str) -> None:
+def install(values: str, *, metrics: bool = False) -> None:
     """Installs or upgrades a layout. A failure prints the state of the cluster."""
     try:
-        run(install_command(values))
+        run(install_command(values, metrics=metrics))
     except RuntimeError:
         diagnose()
         raise
@@ -311,15 +320,22 @@ def helm_test(timeout: str = "120s") -> None:
 
 def check_layout(name: str) -> list[str]:
     values, expectations = LAYOUTS[name]
-    install(values)
-    helm_test()
-    answers: dict[Expectation, str] = {}
-    for expectation in expectations:
-        answers[expectation] = fetch(CLIENT_NAMESPACE, expectation.path)
-    findings = [f"{name}: {finding}" for finding in missing(expectations, answers)]
-    findings += check_policy(name)
-    install(values)  # the upgrade
-    helm_test()
+    findings = []
+    for metrics in (False, True):
+        install(values, metrics=metrics)
+        helm_test()
+        answers = {item: fetch(CLIENT_NAMESPACE, service_url(item.path)) for item in expectations}
+        findings.extend(f"{name}: {finding}" for finding in missing(expectations, answers))
+        health_url = service_url("/healthz")
+        fetch(CLIENT_NAMESPACE, health_url)
+        findings += check_policy(name, OTHER_NAMESPACE, health_url)
+
+    metrics_url = f"http://{service_name()}-metrics.{NAMESPACE}.svc:9091/metrics"
+    if "# TYPE static_server_http_requests_total counter" not in fetch(
+        OTHER_NAMESPACE, metrics_url
+    ):
+        findings.append(f"{name}: missing Prometheus request counter at {metrics_url}")
+    findings += check_policy(name, CLIENT_NAMESPACE, metrics_url)
     run(["helm", "uninstall", RELEASE, "--namespace", NAMESPACE, "--wait"])
     return findings
 

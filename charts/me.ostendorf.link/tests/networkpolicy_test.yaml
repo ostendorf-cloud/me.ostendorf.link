@@ -46,3 +46,43 @@ tests:
       - equal:
           path: spec.podSelector.matchLabels["app.kubernetes.io/component"]
           value: site
+  - it: creates no policy for metrics alone
+    values: [../ci/networkpolicy-values.yaml]
+    set:
+      networkPolicyEnabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: ignores metrics peers when metrics are off
+    values: [../ci/networkpolicy-values.yaml]
+    set:
+      metricsEnabled: false
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+  - it: grants no metrics access without peers
+    set:
+      networkPolicyEnabled: true
+      metricsEnabled: true
+    asserts:
+      - lengthEqual:
+          path: spec.ingress
+          count: 2
+  - it: keeps ingress and helm test on http and allows monitoring on metrics
+    values: [../ci/networkpolicy-values.yaml]
+    asserts:
+      - equal:
+          path: spec.ingress[0].ports
+          value: [{port: http, protocol: TCP}]
+      - equal:
+          path: spec.ingress[1].ports
+          value: [{port: http, protocol: TCP}]
+      - equal:
+          path: spec.ingress[2]
+          value:
+            ports: [{port: metrics, protocol: TCP}]
+            from:
+              - namespaceSelector:
+                  matchLabels:
+                    kubernetes.io/metadata.name: monitoring

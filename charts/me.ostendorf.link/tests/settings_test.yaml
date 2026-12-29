@@ -363,3 +363,38 @@ tests:
           value: x
     asserts:
       - failedTemplate: {}
+
+  - it: leaves metrics off by default
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content: {name: STATIC_SERVER_METRICS_LISTEN_ADDR}
+          any: true
+      - lengthEqual:
+          path: spec.template.spec.containers[0].ports
+          count: 1
+
+  - it: listens for scrapes on the pod network and keeps probes on http
+    set:
+      metricsEnabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content: {name: STATIC_SERVER_METRICS_LISTEN_ADDR, value: "0.0.0.0:9091"}
+      - contains:
+          path: spec.template.spec.containers[0].ports
+          content: {name: metrics, containerPort: 9091, protocol: TCP}
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.httpGet.port
+          value: http
+      - equal:
+          path: spec.template.spec.containers[0].readinessProbe.httpGet.port
+          value: http
+
+  - it: rejects a metrics listener in extraEnv
+    set:
+      extraEnv:
+        - name: STATIC_SERVER_METRICS_LISTEN_ADDR
+          value: "0.0.0.0:9091"
+    asserts:
+      - failedTemplate: {}

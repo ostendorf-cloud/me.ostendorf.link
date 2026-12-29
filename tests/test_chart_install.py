@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests of the pure parts of the chart install check."""
 
+import json
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import call, patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -98,6 +100,93 @@ class Cluster(unittest.TestCase):
         run_pod = next(i for i, c in enumerate(joined) if " run client " in c)
         self.assertLess(account, run_pod)
         self.assertTrue(all("ns" in c for c in commands))
+
+
+class Metrics(unittest.TestCase):
+    def test_only_the_upgrade_enables_metrics_with_separate_peers(self) -> None:
+        initial = chart_install.install_command("host-values.yaml")
+        self.assertNotIn("metricsEnabled=true", initial)
+        upgrade = chart_install.install_command("host-values.yaml", metrics=True)
+        self.assertIn("metricsEnabled=true", upgrade)
+        for key, namespace in [
+            ("networkPolicyIngressFrom", chart_install.CLIENT_NAMESPACE),
+            ("networkPolicyMetricsFrom", chart_install.OTHER_NAMESPACE),
+        ]:
+            value = next(arg.split("=", 1)[1] for arg in upgrade if arg.startswith(key + "="))
+            labels = {"kubernetes.io/metadata.name": namespace}
+            self.assertEqual(json.loads(value), [{"namespaceSelector": {"matchLabels": labels}}])
+
+    def test_policy_accepts_only_timeouts_and_confirmed_refusals(self) -> None:
+        with patch.object(chart_install, "run") as run:
+            for code in (6, 7, 22):
+                run.side_effect = RuntimeError(f"command terminated with exit code {code}")
+                with self.assertRaises(RuntimeError):
+                    chart_install.check_policy("host", "ns", "url")
+            run.side_effect = RuntimeError("command terminated with exit code 28")
+            self.assertEqual(chart_install.check_policy("host", "ns", "url"), [])
+            run.side_effect = RuntimeError(
+                "* connect to 10.0.0.1 port 9091 failed: Connection refused\n"
+                "command terminated with exit code 7"
+            )
+            self.assertEqual(chart_install.check_policy("host", "ns", "url"), [])
+            self.assertIn("--verbose", run.call_args.args[0])
+            run.side_effect = None
+            self.assertTrue(chart_install.check_policy("host", "ns", "url"))
+
+    def test_refusal_from_the_allowed_namespace_fails_the_check(self) -> None:
+        _, expectations = chart_install.LAYOUTS["host"]
+        pages = [item.contains for item in expectations]
+        refusal = RuntimeError("Connection refused\ncommand terminated with exit code 7")
+        for path, responses in [
+            ("/healthz", pages),
+            ("/metrics", (pages + ["ok"]) * 2),
+        ]:
+            with (
+                self.subTest(path=path),
+                patch.object(chart_install, "run"),
+                patch.object(chart_install, "check_policy", return_value=[]),
+                patch.object(chart_install, "fetch", side_effect=[*responses, refusal]) as fetch,
+                self.assertRaisesRegex(RuntimeError, "Connection refused"),
+            ):
+                chart_install.check_layout("host")
+            self.assertTrue(fetch.call_args.args[1].endswith(path))
+
+    def test_upgrade_checks_both_services_from_opposite_namespaces(self) -> None:
+        client = chart_install.CLIENT_NAMESPACE
+        other = chart_install.OTHER_NAMESPACE
+        metrics = "http://site-me-ostendorf-link-metrics.me-ostendorf-link.svc:9091/metrics"
+        http = chart_install.service_url("/healthz")
+        values, expectations = chart_install.LAYOUTS["host"]
+        pages = [item.contains for item in expectations]
+        for body in ("# TYPE static_server_http_requests_total counter", "<html>"):
+            with (
+                self.subTest(body=body),
+                patch.object(chart_install, "run"),
+                patch.object(chart_install, "install") as install,
+                patch.object(
+                    chart_install, "fetch", side_effect=(pages + ["ok"]) * 2 + [body]
+                ) as fetch,
+                patch.object(chart_install, "check_policy", return_value=[]) as policy,
+            ):
+                findings = chart_install.check_layout("host")
+                self.assertEqual(bool(findings), body == "<html>")
+                self.assertEqual(
+                    install.call_args_list,
+                    [call(values, metrics=False), call(values, metrics=True)],
+                )
+                requests = [call(client, chart_install.service_url(e.path)) for e in expectations]
+                self.assertEqual(
+                    fetch.call_args_list,
+                    (requests + [call(client, http)]) * 2 + [call(other, metrics)],
+                )
+                self.assertEqual(
+                    policy.call_args_list,
+                    [
+                        call("host", other, http),
+                        call("host", other, http),
+                        call("host", client, metrics),
+                    ],
+                )
 
 
 class Retry(unittest.TestCase):

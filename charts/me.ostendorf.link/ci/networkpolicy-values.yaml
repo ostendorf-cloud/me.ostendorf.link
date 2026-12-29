@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
-# The NetworkPolicy is on. Only the namespace ingress may reach the site.
 networkPolicyEnabled: true
 networkPolicyIngressFrom:
   - namespaceSelector:
       matchLabels:
         kubernetes.io/metadata.name: ingress
+metricsEnabled: true
+networkPolicyMetricsFrom:
+  - namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: monitoring

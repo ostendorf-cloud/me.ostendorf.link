@@ -42,9 +42,11 @@ The site has its own imprint and privacy page. `operator.yaml` holds the block `
 | ingressPath | string | `""` | Path prefix on the host. Empty means the root of the host. |
 | ingressTlsSecret | string | `""` | Name of the TLS Secret of the Ingress. A Secret of the type `kubernetes.io/tls`. |
 | logLevel | string | `"info"` | Log level: `debug`, `info`, `warn` or `error`. |
+| metricsEnabled | bool | `false` | Serve unauthenticated Prometheus metrics at `/metrics` on TCP 9091 through a separate ClusterIP Service. Its name ends in `-metrics` after the chart fullname (shortened as needed). ClusterIP does not filter peers. Enable NetworkPolicy to restrict access. |
 | nameOverride | string | `""` | Override of the chart name. |
 | networkPolicyEnabled | bool | `false` | Create a NetworkPolicy. It restricts ingress only, the server makes no outbound call. |
 | networkPolicyIngressFrom | list | `[]` | `from` entries for the site port. Empty allows every source. |
+| networkPolicyMetricsFrom | list | `[]` | Kubernetes NetworkPolicy peers allowed to scrape metrics when both metrics and the policy are enabled. Use a `namespaceSelector` for the monitoring namespace and a `podSelector` in the same peer to select scrapers there. An empty list grants no metrics access through this policy. Enforcement requires a network plugin that supports NetworkPolicy. Other policies can allow access independently. |
 | nodeSelector | object | `{}` | Node selector. |
 | operator.city | string | `""` | City. Needed for the legal pages. |
 | operator.contentResponsible | string | `""` | Person responsible for the content in the sense of Section 18(2) MStV, when it is not the operator. |

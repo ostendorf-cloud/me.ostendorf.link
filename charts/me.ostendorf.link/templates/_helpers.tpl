@@ -107,7 +107,7 @@ seccompProfile:
 
 {{/* The variables the chart sets itself. extraEnv may not name one of them. */}}
 {{- define "me-ostendorf-link.ownedEnv" -}}
-STATIC_SERVER_LISTEN_ADDR STATIC_SERVER_PUBLIC_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_REPOSITORY_URL STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL STATIC_SERVER_BEHIND_TLS_PROXY STATIC_SERVER_LOG_LEVEL
+STATIC_SERVER_LISTEN_ADDR STATIC_SERVER_METRICS_LISTEN_ADDR STATIC_SERVER_PUBLIC_URL STATIC_SERVER_VAR_IMPRINT_URL STATIC_SERVER_VAR_PRIVACY_URL STATIC_SERVER_VAR_REPOSITORY_URL STATIC_SERVER_VAR_PRIVACY_SELF_HOSTING STATIC_SERVER_VAR_PRIVACY_HETZNER_HOSTING STATIC_SERVER_VAR_PRIVACY_CLOUDFLARE STATIC_SERVER_VAR_PRIVACY_HETZNER_MAIL STATIC_SERVER_BEHIND_TLS_PROXY STATIC_SERVER_LOG_LEVEL
 {{- end }}
 
 {{/* Fails when extraEnv names a variable that the chart owns, any other setting of the server
@@ -126,6 +126,11 @@ allowed unless the chart sets it. The operator is a value of the chart. Argument
 {{- define "me-ostendorf-link.containerEnv" -}}
 - name: STATIC_SERVER_LISTEN_ADDR
   value: ":3000"
+{{- if .Values.metricsEnabled }}
+{{- /* A bare port binds the metrics listener to loopback. */}}
+- name: STATIC_SERVER_METRICS_LISTEN_ADDR
+  value: "0.0.0.0:9091"
+{{- end }}
 {{- with include "me-ostendorf-link.publicUrl" . }}
 - name: STATIC_SERVER_PUBLIC_URL
   value: {{ . | quote }}

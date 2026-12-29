@@ -90,3 +90,84 @@ tests:
       - equal:
           path: automountServiceAccountToken
           value: false
+  - it: omits the metrics Service by default
+    template: service-metrics.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+  - it: exposes only http on the load balancer
+    template: service.yaml
+    set:
+      serviceType: LoadBalancer
+      metricsEnabled: true
+    asserts:
+      - equal:
+          path: spec.type
+          value: LoadBalancer
+      - equal:
+          path: spec.ports
+          value: [{name: http, port: 3000, targetPort: http, protocol: TCP}]
+  - it: keeps metrics internal when http has a load balancer
+    template: service-metrics.yaml
+    release:
+      name: site
+    set:
+      serviceType: LoadBalancer
+      metricsEnabled: true
+    asserts:
+      - equal:
+          path: metadata.name
+          value: site-me-ostendorf-link-metrics
+      - equal:
+          path: spec.type
+          value: ClusterIP
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: me.ostendorf.link
+            app.kubernetes.io/instance: site
+            app.kubernetes.io/component: site
+      - equal:
+          path: spec.ports
+          value: [{name: metrics, port: 9091, targetPort: metrics, protocol: TCP}]
+  - it: trims a hyphen at the truncation point
+    template: service-metrics.yaml
+    set:
+      metricsEnabled: true
+      fullnameOverride: abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzab-longname
+    asserts:
+      - equal:
+          path: metadata.name
+          value: abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzab-metrics
+  - it: avoids the http name when it already ends in metrics at the length limit
+    template: service-metrics.yaml
+    set:
+      metricsEnabled: true
+      fullnameOverride: abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabc-metrics
+    asserts:
+      - equal:
+          path: metadata.name
+          value: abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzab-metrics
+  - it: routes Ingress only to http with metrics on
+    template: ingress.yaml
+    values: [../ci/host-values.yaml]
+    set:
+      metricsEnabled: true
+      fullnameOverride: site
+    asserts:
+      - lengthEqual:
+          path: spec.rules[0].http.paths
+          count: 1
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service
+          value: {name: site, port: {name: http}}
+  - it: routes HTTPRoute only to http with metrics on
+    template: httproute.yaml
+    values: [../ci/host-values.yaml]
+    set:
+      metricsEnabled: true
+      fullnameOverride: site
+    asserts:
+      - equal:
+          path: spec.rules[0].backendRefs
+          value: [{name: site, port: 3000}]

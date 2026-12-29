@@ -1,0 +1,23 @@
+{{- /* SPDX-License-Identifier: Apache-2.0 */ -}}
+{{- if .Values.metricsEnabled }}
+{{- $fullname := include "me-ostendorf-link.fullname" . }}
+{{- $base := trunc 55 $fullname | trimSuffix "-" }}
+{{- if eq (printf "%s-metrics" $base) $fullname }}
+{{- $base = trunc 54 $base | trimSuffix "-" }}
+{{- end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $base }}-metrics
+  labels:
+    {{- include "me-ostendorf-link.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "me-ostendorf-link.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: metrics
+      port: 9091
+      targetPort: metrics
+      protocol: TCP
+{{- end }}
