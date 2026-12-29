@@ -44,6 +44,11 @@ spec:
             - name: http
               containerPort: 3000
               protocol: TCP
+            {{- if .Values.metricsEnabled }}
+            - name: metrics
+              containerPort: 9091
+              protocol: TCP
+            {{- end }}
           env:
             {{- include "me-ostendorf-link.containerEnv" . | nindent 12 }}
           livenessProbe:

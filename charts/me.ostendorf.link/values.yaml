@@ -17,6 +17,8 @@ imageDigest: ""
 imagePullPolicy: IfNotPresent
 # -- Type of the Service.
 serviceType: ClusterIP
+# -- Serve unauthenticated Prometheus metrics at `/metrics` on TCP 9091 through a separate ClusterIP Service. Its name ends in `-metrics` after the chart fullname (shortened as needed). ClusterIP does not filter peers. Enable NetworkPolicy to restrict access.
+metricsEnabled: false
 
 testImage:
   # -- Repository of the image of `helm test`, a small image with `curl`. The test pod requests the Service with it.
@@ -100,6 +102,8 @@ httpRouteParentRefs: []
 networkPolicyEnabled: false
 # -- `from` entries for the site port. Empty allows every source.
 networkPolicyIngressFrom: []
+# -- Kubernetes NetworkPolicy peers allowed to scrape metrics when both metrics and the policy are enabled. Use a `namespaceSelector` for the monitoring namespace and a `podSelector` in the same peer to select scrapers there. An empty list grants no metrics access through this policy. Enforcement requires a network plugin that supports NetworkPolicy. Other policies can allow access independently.
+networkPolicyMetricsFrom: []
 
 # -- Container hardening: user 65532 that is not root, read-only root file system, no capabilities, no privilege escalation and seccomp `RuntimeDefault`. Turn it off only when your platform needs other settings, for example a user that it assigns. With it off the chart sets no security context of its own and `podSecurityContext` and `securityContext` apply. With it on they must be empty, and the schema rejects any other value.
 hardeningEnabled: true
