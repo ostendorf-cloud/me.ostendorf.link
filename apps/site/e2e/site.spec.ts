@@ -95,6 +95,23 @@ test.describe('switches', () => {
     await expect(nav.getByRole('link', { name: 'Development' })).toHaveAttribute('aria-current', 'page')
   })
 
+  test('the vtech logo keeps its gradient when switching from dev with style attributes blocked', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' })
+    await page.goto('/en-US/dev')
+    // The test server sends no policy. Apply the restriction of the dev document before switching.
+    await page.evaluate(() => {
+      const policy = document.createElement('meta')
+      policy.httpEquiv = 'Content-Security-Policy'
+      policy.content = "style-src-attr 'none'"
+      document.head.append(policy)
+    })
+    await page.getByRole('navigation', { name: 'Profile' }).getByRole('link', { name: 'Event technology' }).click()
+    const stops = page.locator('#vt-logo-gradient stop')
+    await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(1)
+    await expect(stops.first()).toHaveCSS('stop-color', 'rgb(10, 165, 189)')
+    await expect(stops.last()).toHaveCSS('stop-color', 'rgb(123, 60, 245)')
+  })
+
   test('the language switch shows the flag and keeps the profile', async ({ page }) => {
     await page.goto('/de-DE/dev')
     const button = page.getByRole('banner').getByRole('button', { name: /^Sprache/ })

@@ -26,10 +26,6 @@ variables:
   operator_content_responsible: {type: text}
   operator_data_protection: {type: text}
 
-csp:
-  # The pages of the build hold a few style attributes.
-  style_attributes: true
-
 cache:
   immutable: [_nuxt/]
   revalidate: [_nuxt/builds/]

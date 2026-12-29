@@ -25,8 +25,8 @@ defineProps<{
         y2="100"
         gradientUnits="userSpaceOnUse"
       >
-        <stop offset="0" style="stop-color: var(--vt-deco-cyan)" />
-        <stop offset="1" style="stop-color: var(--vt-deco-purple)" />
+        <stop offset="0" class="vt-logo-start" />
+        <stop offset="1" class="vt-logo-end" />
       </linearGradient>
     </defs>
     <g fill="url(#vt-logo-gradient)">
