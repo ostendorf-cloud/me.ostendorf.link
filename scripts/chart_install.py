@@ -286,13 +286,17 @@ def check_policy(name: str, namespace: str, url: str) -> list[str]:
     try:
         run([
             "kubectl", "--namespace", namespace, "exec", "client", "--", "curl",
-            "--silent", "--max-time", "5", url,
+            "--silent", "--verbose", "--output", "/dev/null", "--max-time", "5", url,
         ])  # fmt: skip
     except RuntimeError as error:
-        # A refused connection could mean a missing listener. Only a timeout proves a drop.
-        if not re.search(r"exit code 28\b", str(error)):
+        message = str(error)
+        if re.search(r"exit code 28\b", message):
+            reason = "timed out"
+        elif re.search(r"exit code 7\b", message) and "Connection refused" in message:
+            reason = "was refused"
+        else:
             raise
-        print(f"{name} policy: {namespace} timed out reaching {url}")
+        print(f"{name} policy: {namespace} {reason} reaching {url}")
         return []
     return [f"{name} policy: a pod of {namespace} reached {url}"]
 
@@ -322,7 +326,9 @@ def check_layout(name: str) -> list[str]:
         helm_test()
         answers = {item: fetch(CLIENT_NAMESPACE, service_url(item.path)) for item in expectations}
         findings.extend(f"{name}: {finding}" for finding in missing(expectations, answers))
-        findings += check_policy(name, OTHER_NAMESPACE, service_url("/healthz"))
+        health_url = service_url("/healthz")
+        fetch(CLIENT_NAMESPACE, health_url)
+        findings += check_policy(name, OTHER_NAMESPACE, health_url)
 
     metrics_url = f"http://{service_name()}-metrics.{NAMESPACE}.svc:9091/metrics"
     if "# TYPE static_server_http_requests_total counter" not in fetch(
