@@ -1,5 +1,19 @@
 # Changelog
 
+## [v0.3.0](https://github.com/ostendorf-cloud/me.ostendorf.link/compare/v0.2.1...v0.3.0) (2027-01-01)
+
+### Features
+
+- **chart:** expose optional metrics through an internal Service ([#26](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/26))
+
+### Bug Fixes
+
+- **site:** show consumer dispute resolution in the imprint ([#27](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/27))
+- **deps:** update vue-router to v5.7.7 ([#25](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/25))
+- **deps:** update minor and patch updates ([#20](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/20))
+- **site:** keep the vtech logo colors after switching from dev ([#19](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/19))
+- **site:** center the profile switch across the sticky header ([#17](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/17))
+
 ## [v0.2.1](https://github.com/ostendorf-cloud/me.ostendorf.link/compare/v0.2.0...v0.2.1) (2026-12-26)
 
 ### Bug Fixes
