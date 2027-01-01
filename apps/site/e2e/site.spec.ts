@@ -305,8 +305,8 @@ test.describe('footer', () => {
 })
 
 const legalPages = [
-  { path: '/de-DE/imprint', heading: 'Impressum', own: null },
-  { path: '/en-US/imprint', heading: 'Imprint', own: null },
+  { path: '/de-DE/imprint', heading: 'Impressum', own: null, disputeNotice: 'Streitbeilegungsverfahren' },
+  { path: '/en-US/imprint', heading: 'Imprint', own: null, disputeNotice: 'dispute resolution proceedings' },
   { path: '/de-DE/privacy', heading: 'Datenschutzerklärung', own: 'Anfrage per WhatsApp' },
   { path: '/en-US/privacy', heading: 'Privacy policy', own: 'Inquiry via WhatsApp' },
 ]
@@ -329,6 +329,7 @@ test.describe('legal pages', () => {
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.heading)
       await expect(page.getByRole('main')).toContainText('Erika Beispiel')
       if (entry.own) await expect(page.getByRole('heading', { name: entry.own })).toBeVisible()
+      if (entry.disputeNotice) await expect(page.getByRole('main')).toContainText(entry.disputeNotice)
       await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
       expect(await page.content()).not.toContain('__ss_')
       expect(errors).toEqual([])
