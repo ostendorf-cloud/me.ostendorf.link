@@ -1,5 +1,11 @@
 # Changelog
 
+## [v0.3.1](https://github.com/ostendorf-cloud/me.ostendorf.link/compare/v0.3.0...v0.3.1) (2027-01-02)
+
+### Bug Fixes
+
+- **deps:** update ostendorf-cloud/ui to v0.21.0 ([#28](https://github.com/ostendorf-cloud/me.ostendorf.link/pull/28))
+
 ## [v0.3.0](https://github.com/ostendorf-cloud/me.ostendorf.link/compare/v0.2.1...v0.3.0) (2027-01-01)
 
 ### Features
