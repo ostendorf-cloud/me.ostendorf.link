@@ -20,6 +20,8 @@ const schemes = ['light', 'dark'] as const
 
 // The server without legal addresses and operator: playwright.config.ts.
 const bare = 'http://127.0.0.1:4274'
+// The server with an operator but without Cloudflare: playwright.config.ts.
+const direct = 'http://127.0.0.1:4275'
 
 // The page is prerendered, so a click before the page has loaded opens nothing: try again until it does.
 async function openMenu(page: Page, button: RegExp, item: string) {
@@ -358,6 +360,19 @@ test.describe('legal pages', () => {
         expect(result.violations.flatMap((v) => v.nodes.map((node) => `${v.id}: ${node.target.join(' ')}`))).toEqual([])
       })
     }
+  }
+
+  for (const { path, contract } of [
+    { path: '/de-DE/privacy', contract: 'Mit Cloudflare besteht ein Vertrag über Auftragsverarbeitung.' },
+    { path: '/en-US/privacy', contract: 'A data processing agreement is in place with Cloudflare.' },
+  ]) {
+    test(`${path} names the contract with Cloudflare only when the setting is on`, async ({ page }) => {
+      await page.goto(path)
+      await expect(page.getByRole('main')).toContainText(contract)
+      await page.goto(`${direct}${path}`)
+      await expect(page.getByRole('main')).toContainText('Erika Beispiel')
+      await expect(page.getByRole('main')).not.toContainText('Cloudflare')
+    })
   }
 
   test('the sitemap lists them', async ({ page }) => {
